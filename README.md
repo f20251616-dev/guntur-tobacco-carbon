@@ -1,8 +1,9 @@
-# Guntur-Region Tobacco Farms: Carbon Project Model
+# Guntur Tobacco Carbon Project
 
 An environmental and financial model of a Verra carbon project for Burley tobacco
 farmers around Vinukonda, Andhra Pradesh (Palnadu/Prakasam border, the Guntur
-tobacco belt). Built as a portfolio project and a discussion basis for a CSR
+tobacco belt). Tobacco stalks become biochar (VM0044) and neem trees go on field
+edges (VM0047). Built as a portfolio project and a discussion basis for a CSR
 programme with a tobacco leaf buyer (GPIL).
 
 It extends my [UP rice soil-carbon MRV pipeline](https://github.com/f20251616-dev/up-rice-carbon-project):
@@ -10,7 +11,80 @@ satellite field mapping in Google Earth Engine, a RothC soil-carbon model with
 Monte Carlo uncertainty, and an Excel financial model in which every formula
 traces back to a sourced or flagged input.
 
+## At a glance (recommended design, S3)
+
+| | |
+|---|---|
+| Tobacco mapped from Sentinel-2 | ~6,400 acres in a 30 x 30 km box around Vinukonda |
+| Farmers at full scale | 19,976 across Bapatla, Guntur, Palnadu and Prakasam |
+| Credits over 20 years | 706,551 t CO2e (biochar 429,344; neem 277,207) |
+| Investment vs carbon payout | $22.1M vs $47.4M (net gain $25.3M) |
+| Project NPV at 10% | +$2.19M; stays positive across every tested input range |
+| Farmer income | ~Rs 5,746 per farmer per year |
+
+Model estimates, not issued credits. See [Limitations](#limitations-stated-up-front).
+
+## Where to start
+
+| You want | Open |
+|---|---|
+| The story, maps and interactive charts | [`docs/index.html`](docs/index.html) (project website) |
+| The final financial model | [`model/Guntur_Tobacco_Carbon_Project_Model.xlsx`](model/Guntur_Tobacco_Carbon_Project_Model.xlsx) |
+| One workbook per design scenario | [`model/scenarios/`](model/scenarios/) |
+| Every input, with value, range and source | [`data/inputs_register.csv`](data/inputs_register.csv) |
+| The Earth Engine scripts | [`gee/`](gee/) |
+
+### From satellite to tobacco fields
+
+| Wide net | Sorted by growth curve | Tobacco only |
+|---|---|---|
+| ![Rabi crop pixels](docs/img/shots/pipe_cropland.jpg) | ![Eight crop groups](docs/img/shots/pipe_groups.jpg) | ![Tobacco fields](docs/img/shots/pipe_tobacco.jpg) |
+| Rabi-season crop pixels (red) | k-means groups by Oct-Mar greenness curve | Group 1 still green in February |
+
 ![Tobacco map](outputs/tobacco_map.png)
+
+## Repository layout
+
+```
+data/
+  inputs_register.csv      every model input: value, unit, low/high, status, source
+  zones.csv                project areas (A = Vinukonda, live; B = Prakasam, to fill)
+  raw/                     Earth Engine exports (rasters, cluster stats, climate, soil/fire, digitised fields)
+gee/                       Earth Engine scripts (paste into code.earthengine.google.com)
+src/                       model code: RothC soil, neem growth, biochar, climate, parameter loading
+tests/                     pytest checks on the models (14 tests)
+outputs/                   model results (curves, scenarios, sensitivity) and charts/
+model/                     Excel workbooks: final model, base template, scenarios/
+docs/                      project website (index.html + map layers and screenshots)
+
+run_pipeline.py            environmental model  -> outputs/env_*.csv
+build_excel.py             base Excel model     -> model/Guntur_Tobacco_Carbon_Model.xlsx
+scenarios.py               runs S0-S4           -> outputs/scenarios.json
+make_scenario_files.py     one workbook per scenario -> model/scenarios/
+sensitivity.py             low/high sweep       -> Sensitivity sheet + outputs/sensitivity_*.json
+make_best_file.py          final workbook with weighted scenario scoring
+make_charts.py             PNG charts           -> outputs/charts/
+make_site.py               website map layers and embedded data -> docs/
+```
+
+## Rebuild everything
+
+```bash
+pip install -r requirements.txt
+R=path/to/recalc.py          # LibreOffice recalculation helper (any headless recalc works)
+python run_pipeline.py
+python build_excel.py && python $R model/Guntur_Tobacco_Carbon_Model.xlsx 120
+python scenarios.py $R && python make_scenario_files.py $R
+python sensitivity.py $R model/scenarios/S3_Scale_to_Burley_belt.xlsx
+python make_best_file.py && python $R model/Guntur_Tobacco_Carbon_Project_Model.xlsx 120
+python make_charts.py
+python make_site.py
+pytest tests -q
+```
+
+The 60 MB monthly NDVI stack is not in git; export `guntur_rabi_ndvi_stack` from
+`gee/guntur_tobacco_phase2_prototype.js` into `data/raw/` to rebuild the
+tobacco and NDVI map layers. Everything else runs from the committed data.
 
 ## What it models
 
@@ -22,34 +96,6 @@ traces back to a sourced or flagged input.
 
 Curing barns and rice (VM0051) are out of scope: Burley is sun/air-cured, and
 Verra has no usable route for barn-efficiency credits.
-
-## Pipeline
-
-```
-gee/guntur_tobacco_phase2_prototype.js   Sentinel-2 monthly NDVI/NDRE/NBR, crop-growth clustering, exports
-gee/addon_climate_soil_fire.js           CHIRPS + ERA5-Land climate, SoilGrids soil, FIRMS fire on tobacco
-        |  (exports in data/raw/)
-data/inputs_register.csv                 EVERY input: value, unit, low/high, status, source
-data/zones.csv                           project areas (A = Vinukonda, live; B = Prakasam, to fill)
-        |
-run_pipeline.py  ->  outputs/env_curves.csv, env_summary.csv, soil_runs.csv
-  src/soil_carbon.py   RothC: baseline vs green manure, Monte Carlo P10/P50/P90
-  src/rothc_model.py   RothC-26.3, full running moisture deficit, inert-pool calibration
-  src/neem_trees.py    Chapman-Richards growth, trees per farm from field geometry
-  src/biochar.py       t CO2 per t stalk
-  src/climate.py       Earth Engine climate normals (fallback: IMD Ongole)
-        |
-build_excel.py   ->  model/Guntur_Tobacco_Carbon_Model.xlsx (all formulas)
-sensitivity.py   ->  Sensitivity sheet (NPV at each driver's low/high)
-```
-
-```bash
-pip install -r requirements.txt
-python run_pipeline.py
-python build_excel.py
-python sensitivity.py <path-to-recalc.py>   # optional, needs LibreOffice
-pytest tests -q
-```
 
 ## Step 1: Finding the tobacco fields (Earth Engine)
 
@@ -97,16 +143,6 @@ Sheets: Summary, Assumptions, Env_Curves, Activity, Credits (cohort method),
 CashFlow (incl. GPIL CSR-funded scenario), Sensitivity, Checks (10 automatic
 tie-outs, all OK). Blue = input; change any value in Assumptions and every
 sheet updates.
-
-## The model to open
-
-**`model/Guntur_Tobacco_Carbon_Project_Model.xlsx`** is the final model: the
-recommended design (S3) with every formula live, an investment and payout
-summary, and a Scenario_Scoring sheet that ranks all five designs with weights
-of 1.5x company, 1.3x farmers and 1.15x environment.
-
-`model/Guntur_Tobacco_Carbon_Model.xlsx` is the base template the build
-scripts start from; `model/scenarios/` holds one workbook per scenario.
 
 ## Results: five design scenarios (one Excel file each, `model/scenarios/`)
 

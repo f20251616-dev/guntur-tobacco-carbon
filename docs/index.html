@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guntur Tobacco Carbon Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a field report for a CSR head and an interviewer, dense and exact
+   IDEA a survey atlas plate of the Guntur tobacco belt, read like a map with a legend panel
+   PICTURE the satellite map itself: tobacco, crop groups, monthly greenness, burn index
+   COLOUR white ground, soil-black ink, tobacco-leaf green leads, charcoal map band, tobacco-flower pink accent
+   TYPE Overpass 800 for titles and figures, Overpass for text
+   LAYOUT title across the top, map left with its legend panel right; phone: title, map, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121410);--ink:light-dark(#17150f,#ecede6);--mute:light-dark(#5f5c52,#a9ab9f);--rule:light-dark(#e4e2da,#2c2f28);--panel:light-dark(#f4f5ef,#1a1d17);--leaf:light-dark(#3f7d20,#8cc75a);--leaf2:light-dark(#a9d27f,#4f7d2c);--pink:light-dark(#c8295f,#f0679a);--grey:light-dark(#b9b8ae,#55584f);--char:#1d201b;--charInk:#eceee5;--charMute:#a7ab9d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--leaf)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;padding:10px max(5vw,16px)}
+nav b{font-weight:800;margin-right:auto}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover{color:var(--leaf)}
+@media(max-width:900px){nav{position:static}}
+.lede{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:2px;border-top:3px solid var(--ink)}
+.kpi{padding:12px 12px 10px 0}
+.kpi b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.lead b{color:var(--leaf)}
+.atlas{background:var(--char);color:var(--charInk)}
+.atlas .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.mapbox{position:relative;border-radius:6px;overflow:hidden;background:#111;aspect-ratio:900/871}
+.mapbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.mapbox .pin{position:absolute;transform:translate(-50%,-100%);font-size:13px;font-weight:600;color:#fff;paint-order:stroke;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none;white-space:nowrap}
+.mapbox .pin::after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--char);margin:2px auto 0}
+.readout{position:absolute;left:10px;bottom:10px;background:rgba(15,17,14,.82);padding:6px 10px;border-radius:4px;font-size:13px;color:var(--charInk);font-variant-numeric:tabular-nums}
+.scale{position:absolute;right:12px;bottom:12px;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.scale i{display:block;height:4px;background:#fff;margin-top:3px}
+.legendpanel h2{color:var(--charInk)}
+.legendpanel p{color:var(--charMute)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button,.chips button{font:600 15px Overpass,sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.atlas .seg button{background:#262a23;color:var(--charInk);border-color:#3a3f35}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.atlas .seg button[aria-pressed=true]{background:#9fe05a;border-color:#9fe05a;color:#14210b}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.legend{display:grid;gap:6px;margin:10px 0 16px;font-size:14px;color:var(--charInk)}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:18px;height:12px;border-radius:2px;flex:none}
+.ramp{height:12px;border-radius:2px;margin:6px 0 2px}
+.ramplbl{display:flex;justify-content:space-between;font-size:13px;color:var(--charMute)}
+.month{margin:4px 0 14px}
+.month label{font-size:14px;color:var(--charMute)}
+input[type=range]{width:100%;accent-color:#9fe05a;min-height:44px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;border-top:1px solid #3a3f35;padding-top:14px}
+.facts b{display:block;font-size:24px;font-weight:800;color:#9fe05a;white-space:nowrap}
+.facts span{font-size:14px;color:var(--charMute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px);align-items:start}
+ol.steps{margin:0;padding-left:1.2em}
+ol.steps li{margin-bottom:10px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Overpass,sans-serif;fill:var(--mute)}
+svg .lab{fill:var(--ink);font-weight:600}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:3}
+.legs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);border-top:3px solid var(--ink);padding-top:16px}
+.leg .big{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--leaf);white-space:nowrap}
+.leg.off .big{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--leaf2);color:#14210b;margin-bottom:8px}
+.leg.off .tag{background:var(--grey)}
+.panel{background:var(--panel);border-radius:6px;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(18px,3vw,36px);align-items:start}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.row .bar{height:16px;border-radius:3px;background:var(--leaf)}
+.row .bar.pay{background:var(--pink)}
+.row .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,#score th:nth-child(2){text-align:left}
+th{font-weight:600;color:var(--mute);font-size:14px}
+tr.win td{background:color-mix(in srgb,var(--leaf) 14%,transparent);font-weight:600}
+.scroll{overflow-x:auto}
+.weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:14px}
+.weights label{font-size:14px;color:var(--mute);display:block}
+.weights output{font-weight:800;font-size:22px;color:var(--ink)}
+.weights input{accent-color:var(--leaf)}
+.torn{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:15em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.ttrack{position:relative;height:22px}
+.ttrack .seg2{position:absolute;top:3px;height:16px;background:var(--leaf);border-radius:3px}
+.ttrack .base{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.ttrack em{position:absolute;top:2px;font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+ul.risks{margin:0;padding-left:1.1em}
+ul.risks li{margin-bottom:8px;max-width:72ch}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.gal figure{margin:0;cursor:zoom-in}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--panel)}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+dialog{border:0;padding:0;background:transparent;max-width:min(1200px,94vw)}
+dialog::backdrop{background:rgba(10,12,9,.88)}
+dialog img{max-height:80vh;width:auto;border-radius:6px}
+dialog p{color:#e9ebe3;margin:10px 0 0}
+dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;border-radius:6px;border:0;background:#fff;font:800 18px Overpass}
+.pipe{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:clamp(24px,3vw,40px)}
+.pipe figure{margin:0;cursor:zoom-in}
+.pipe img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px}
+.pipe figcaption{font-size:14px;margin-top:8px}
+.pipe b{display:block;font-size:17px}
+@media(max-width:700px){.pipe{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:3px solid var(--ink)}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;font-size:15px}
+@media(max-width:900px){.atlas .grid,.two,.sgrid{grid-template-columns:minmax(0,1fr)}.legs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.weights{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:7.5em minmax(0,1fr) 5.5em}.trow{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.mapbox img{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Guntur Tobacco Carbon</b><a href="#atlas">Map</a><a href="#found">Field mapping</a><a href="#credits">Credits</a><a href="#scenarios">Scenarios</a><a href="#best">Best design</a><a href="#risks">Limits</a><a href="#gallery">Gallery</a><a href="https://github.com/f20251616-dev/guntur-tobacco-carbon">Code</a></div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="lede">
+    <h1>Guntur's tobacco stalks could lock away 707,000 tonnes of CO₂ and pay farmers for it</h1>
+    <p class="mute">A Verra carbon project for Burley tobacco farmers around Vinukonda, Andhra Pradesh: tobacco fields mapped from Sentinel-2, stalks turned into biochar (VM0044) and neem trees planted on field edges (VM0047), modelled over 20 years. Figures are model estimates, not issued credits.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="small mute" id="kpinote" style="margin-top:8px"></p>
+</div></header>
+
+<section class="band atlas" id="atlas"><div class="wrap grid">
+  <div>
+    <div class="mapbox" id="map">
+      <img id="layerImg" src="img/tobacco.png" alt="Map of tobacco fields around Vinukonda">
+      <div class="pin" style="left:49.9%;top:50%">Vinukonda</div>
+      <div class="readout" id="readout">Hover the map for coordinates</div>
+      <div class="scale" id="scale">5 km<i></i></div>
+    </div>
+  </div>
+  <div class="legendpanel">
+    <h2 id="layerTitle">6,419 acres of tobacco in a 30 × 30 km box</h2>
+    <p id="layerText"></p>
+    <div class="seg" id="layers" role="group" aria-label="Map layer"></div>
+    <div class="month" id="monthBox" hidden>
+      <label for="month">Month: <b id="monthName" style="color:#9fe05a"></b></label>
+      <input type="range" id="month" min="0" max="5" step="1" value="2">
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="facts">
+      <div><b>0.77 ha</b><span>average tobacco field (7 digitised)</span></div>
+      <div><b>7.4%</b><span>of tobacco area with satellite fire, Feb–May</span></div>
+      <div><b>905 mm</b><span>yearly rain, peaking in September</span></div>
+      <div><b>33% clay</b><span>black soil under tobacco (SoilGrids)</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="found"><div class="wrap two">
+  <div>
+    <h2>Tobacco is the rabi crop that peaks in December and is gone by March</h2>
+    <ol class="steps">
+      <li><b>Monthly images.</b> 45 cloud-masked Sentinel-2 scenes, June 2024 to May 2025, reduced to one greenness (NDVI) image a month.</li>
+      <li><b>Cropland only.</b> Google Dynamic World removes towns, water and scrub.</li>
+      <li><b>Eight growth patterns.</b> k-means groups every 20 m pixel by its October–March greenness curve. Fields clicked as tobacco all fell in group 1.</li>
+      <li><b>Tobacco, not gram.</b> Group 1 is three times Palnadu's official Burley area, so it also holds Bengal gram. Tobacco stays green longer: group 1 fields still above 0.65 NDVI in February are counted as tobacco.</li>
+      <li><b>Checked against fields.</b> Seven traced tobacco fields give real sizes and edge lengths for the tree model.</li>
+    </ol>
+    <p class="small mute">Not yet verified on the ground; 20 to 50 GPS-checked fields would give an accuracy figure.</p>
+  </div>
+  <div>
+    <div class="fig" id="curves" style="min-height:380px"></div>
+    <p class="small mute">Average greenness (NDVI) of each crop group by month. Hover a line for its acreage.</p>
+  </div>
+  <div class="pipe" id="pipe">
+    <figure data-i="7" tabindex="0"><img src="img/shots/pipe_cropland.jpg" alt="Red pixels over cropland around Vinukonda"><figcaption><b>Wide net</b><span class="mute">First pass in Earth Engine: rabi-season crop pixels in red, inside the exported tiles.</span></figcaption></figure>
+    <figure data-i="8" tabindex="0"><img src="img/shots/pipe_groups.jpg" alt="Eight colour-coded crop groups over satellite imagery"><figcaption><b>Sorted by growth curve</b><span class="mute">k-means splits cropland into eight groups by how each field greens and browns, Oct–Mar.</span></figcaption></figure>
+    <figure data-i="9" tabindex="0"><img src="img/shots/pipe_tobacco.jpg" alt="Bright green tobacco fields over satellite imagery"><figcaption><b>Tobacco only</b><span class="mute">Group 1 fields still green in February: about 6,400 acres, in clusters around villages.</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="credits" style="background:var(--panel)"><div class="wrap">
+  <h2>Biochar earns most of the credits; neem adds long-term removals</h2>
+  <p class="mute">Per-unit results from the Python model (RothC soil model, Chapman-Richards tree growth, VM0044 biochar factor).</p>
+  <div class="legs">
+    <div class="leg"><span class="tag">VM0044 · kept</span><h3>Biochar from stalks</h3><div class="big">0.436 t CO₂</div><p class="small">credited per tonne of dry stalk. 1.75 t of stalk collected per hectare gives 0.53 t of biochar, under the 0.9 t/ha level where a field trial saw tobacco growth suffer.</p></div>
+    <div class="leg"><span class="tag">VM0047 · kept</span><h3>Neem on field edges</h3><div class="big">54 trees</div><p class="small">surviving per farmer at 5 m spacing; each holds 0.44 t CO₂ by year 20. Slow to start, permanent, low upkeep on dry alkaline soil.</p><div class="fig" id="neem" style="min-height:110px"></div></div>
+    <div class="leg off"><span class="tag">VM0042 · dropped</span><h3>Green-manure soil carbon</h3><div class="big">21 t CO₂/ha</div><p class="small">over 20 years, front-loaded. Real, but the seed bill and soil sampling cost more than the credits earn at $35/t, so the recommended design leaves it out.</p></div>
+  </div>
+  <div style="margin-top:28px">
+    <h3>The crop calendar sets when each activity runs</h3>
+    <div class="fig" id="rain" style="min-height:260px"></div>
+    <p class="small mute">Monthly rainfall, 2015–2024 average (CHIRPS) over the study area. Stalks are pyrolysed in the dry months after harvest.</p>
+  </div>
+</div></section>
+
+<section class="band" id="scenarios"><div class="wrap">
+  <h2>Scale turns a loss into a project that pays back in year two</h2>
+  <div class="chips" id="sbtn" role="group" aria-label="Scenario"></div>
+  <p id="swhy" class="mute"></p>
+  <div class="sgrid">
+    <div>
+      <div class="kpis" id="skpis"></div>
+      <h3 style="margin-top:22px">Investment and payout, 20 years</h3>
+      <div class="rows" id="invest"></div>
+      <p class="small mute" style="margin-top:10px">Totals before deciding who pays whom. Costs are placeholders pending vendor and verifier quotes.</p>
+    </div>
+    <div>
+      <h3>Cumulative cash to the project</h3>
+      <div class="fig" id="cum" style="min-height:300px"></div>
+      <h3 style="margin-top:18px">Credits issued each year</h3>
+      <div class="fig" id="vcu" style="min-height:240px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="best" style="background:var(--panel)"><div class="wrap">
+  <h2 id="bestTitle">Weighted for company, farmers and climate, S3 comes first</h2>
+  <p class="mute">Each criterion is scaled 0–100 across the five designs (worst 0, best 100), then weighted. Move the sliders to change the priorities.</p>
+  <div class="weights">
+    <div><label for="w0">Company (project NPV)</label><output id="o0"></output><input type="range" id="w0" min="0" max="3" step="0.05" value="1.5"></div>
+    <div><label for="w1">Farmers (total paid, NPV)</label><output id="o1"></output><input type="range" id="w1" min="0" max="3" step="0.05" value="1.3"></div>
+    <div><label for="w2">Environment (t CO₂e credited)</label><output id="o2"></output><input type="range" id="w2" min="0" max="3" step="0.05" value="1.15"></div>
+  </div>
+  <div class="scroll"><table id="score"></table></div>
+  <h3 style="margin-top:30px">S3 stays positive across every input range tested</h3>
+  <div class="torn" id="torn"></div>
+  <p class="small mute" style="margin-top:8px">Project NPV at 10% with one input at its low and high value, others at base. Black line: base case.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap two">
+  <div><h2>What has to be proven before this goes to a buyer</h2><p class="mute">Stated up front, the way an auditor would ask.</p></div>
+  <ul class="risks">
+    <li><b>Tobacco area is unverified.</b> It comes from a growth-pattern rule; ground-truth points will give an accuracy figure.</li>
+    <li><b>Stalk yield is assumed</b> at 2.5 t/ha dry matter. It is the biggest driver of NPV; weigh stalks after the 2026–27 harvest.</li>
+    <li><b>Biochar carbon content and stability</b> need lab tests (carbon content, H:Corg) for each kiln type.</li>
+    <li><b>The belt scenario extrapolates</b> Vinukonda per-hectare figures to Bapatla, Guntur and Prakasam, which include lighter coastal soils.</li>
+    <li><b>Burning is only partly evidenced.</b> FIRMS sees fire on 7.4% of tobacco area, a lower bound; harvest also lowers the burn index.</li>
+    <li><b>Tobacco reputation.</b> Buyers and CSR rules will ask how the project relates to tobacco output; frame it around soil, income and diversification.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="gallery" style="background:var(--panel)"><div class="wrap">
+  <h2>From the Earth Engine workbench</h2>
+  <div class="chips" id="gbtn" role="group" aria-label="Gallery filter"></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<dialog id="lb"><button type="button" id="lbx" aria-label="Close">×</button><img id="lbimg" alt=""><p id="lbcap"></p></dialog>
+
+<footer class="band"><div class="wrap">
+  <div><b>Built by Krishna</b><p class="small mute">B.E. Environmental &amp; Sustainability Engineering, BITS Pilani. Extends the UP rice soil-carbon MRV pipeline.</p></div>
+  <div><b>Code and model</b><p class="small"><a href="https://github.com/f20251616-dev/guntur-tobacco-carbon">github.com/f20251616-dev/guntur-tobacco-carbon</a><br>Final workbook: Guntur_Tobacco_Carbon_Project_Model.xlsx</p></div>
+  <div><b>Data</b><p class="small mute">Sentinel-2, Dynamic World, CHIRPS, ERA5-Land, SoilGrids, NASA FIRMS; 2025 Burley statistics (New Indian Express); Verra fee schedule; S&amp;P Global Platts prices.</p></div>
+</div></footer>
+
+<script>
+{
+const D={"scen":[{"Farmers in project area":1833,"Total VCUs":67495.45,"Biochar (VM0044)":30103.73,"Soil carbon (VM0042)":11955.19,"Neem trees (VM0047)":25436.53,"Total investment":3353574.31,"Total payout (carbon revenue)":3828905.09,"Net gain (payout - investment)":475330.78,"Return per $1 invested":0.14,"Payback year (before farmer payments)":10,"Peak cash needed before income catches up":276111.94,"NPV, carbon-funded":-733230.42,"Total net value (NPV)":22485.81,"Farmer payments (NPV)":755716.23,"Average farmer income at full scale (INR/farmer/yr)":6083.79,"id":"S0","name":"Original design","why":"Three legs, farmers paid 50% of gross revenue, Vinukonda mapped area (1,833 farmers).","vcu":{"Biochar":[590,1181,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574],"Soil carbon":[0,0,0,0,4773,0,0,0,0,3356,0,0,0,0,2125,0,0,0,0,1701],"Neem trees":[0,0,0,0,2032,0,0,0,0,7037,0,0,0,0,8587,0,0,0,0,7781]},"cum":[-222816,-332559,-444482,-525132,-537582,-613030,-687797,-760517,-829147,-826753,-902201,-976967,-1049688,-1118318,-1126505,-1201953,-1276719,-1349440,-1418070,-1439122]},{"Farmers in project area":1833,"Total VCUs":55540.26,"Biochar (VM0044)":30103.73,"Soil carbon (VM0042)":0,"Neem trees (VM0047)":25436.53,"Total investment":2328286.85,"Total payout (carbon revenue)":3410473.31,"Net gain (payout - investment)":1082186.47,"Return per $1 invested":0.46,"Payback year (before farmer payments)":6,"Peak cash needed before income catches up":142651.18,"NPV, carbon-funded":-386343.01,"Total net value (NPV)":281539.38,"Farmer payments (NPV)":667882.39,"Average farmer income at full scale (INR/farmer/yr)":5386.28,"id":"S1","name":"Drop soil-carbon leg","why":"VM0042 removed: seed bill and soil sampling exceed soil credit revenue at $35/t.","vcu":{"Biochar":[590,1181,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574],"Soil carbon":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Neem trees":[0,0,0,0,2032,0,0,0,0,7037,0,0,0,0,8587,0,0,0,0,7781]},"cum":[-158859,-232298,-296554,-330274,-359020,-387539,-415376,-441168,-462869,-452301,-480820,-508658,-534450,-556151,-534897,-563417,-591254,-617046,-638747,-623050]},{"Farmers in project area":1833,"Total VCUs":55540.26,"Biochar (VM0044)":30103.73,"Soil carbon (VM0042)":0,"Neem trees (VM0047)":25436.53,"Total investment":2328286.85,"Total payout (carbon revenue)":3410473.31,"Net gain (payout - investment)":1082186.47,"Return per $1 invested":0.46,"Payback year (before farmer payments)":6,"Peak cash needed before income catches up":142651.18,"NPV, carbon-funded":-26029.74,"Total net value (NPV)":281539.38,"Farmer payments (NPV)":307569.12,"Average farmer income at full scale (INR/farmer/yr)":3062.65,"id":"S2","name":"+ Pay farmers on net revenue","why":"Farmers receive 75% of net revenue after costs, the structure Indian programmes already offer.","vcu":{"Biochar":[590,1181,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574,1574],"Soil carbon":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Neem trees":[0,0,0,0,2032,0,0,0,0,7037,0,0,0,0,8587,0,0,0,0,7781]},"cum":[-128977,-142651,-138793,-127302,-110947,-98155,-85193,-71719,-57223,-22125,-9333,3629,17103,31599,72129,84921,97883,111357,125853,163558]},{"Farmers in project area":19976,"Total VCUs":706550.76,"Biochar (VM0044)":429343.97,"Soil carbon (VM0042)":0,"Neem trees (VM0047)":277206.79,"Total investment":22116814.25,"Total payout (carbon revenue)":47421273.61,"Net gain (payout - investment)":25304459.36,"Return per $1 invested":1.14,"Payback year (before farmer payments)":2,"Peak cash needed before income catches up":116553.85,"NPV, carbon-funded":2185644.03,"Total net value (NPV)":9060450.27,"Farmer payments (NPV)":6874806.23,"Average farmer income at full scale (INR/farmer/yr)":5746.15,"id":"S3","name":"+ Scale to Burley belt","why":"Four districts, 19,976 Burley farmers (2025 statistics); fixed costs spread over 11x more farmers.","vcu":{"Biochar":[8419,16837,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449],"Soil carbon":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Neem trees":[0,0,0,0,22149,0,0,0,0,76688,0,0,0,0,93576,0,0,0,0,84794]},"cum":[-116554,-22310,171952,452919,827105,1118830,1410556,1709611,2023326,2601768,2893493,3185219,3484274,3797988,4435625,4727350,5019076,5318131,5631846,6238699]},{"Farmers in project area":19976,"Total VCUs":877057.54,"Biochar (VM0044)":429343.97,"Soil carbon (VM0042)":170506.78,"Neem trees (VM0047)":277206.79,"Total investment":35276065.77,"Total payout (carbon revenue)":53389010.91,"Net gain (payout - investment)":18112945.13,"Return per $1 invested":0.51,"Payback year (before farmer payments)":5,"Peak cash needed before income catches up":569217.95,"NPV, carbon-funded":1173738.49,"Total net value (NPV)":6212478.85,"Farmer payments (NPV)":5038740.36,"Average farmer income at full scale (INR/farmer/yr)":4286.47,"id":"S4","name":"Belt, all three legs","why":"Tests whether scale rescues the soil leg.","vcu":{"Biochar":[8419,16837,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449,22449],"Soil carbon":[0,0,0,0,68072,0,0,0,0,47865,0,0,0,0,30303,0,0,0,0,24267],"Neem trees":[0,0,0,0,22149,0,0,0,0,76688,0,0,0,0,93576,0,0,0,0,84794]},"cum":[-428504,-569218,-544903,-431264,352788,477187,601586,733314,879702,1692361,1816760,1941158,2072887,2219275,2938467,3062866,3187265,3318993,3465381,4101323]}],"clusters":[{"c":0,"acres":17216,"ndvi":[0.211,0.212,0.222,0.226,0.312,0.389,0.773,0.789,0.802,0.683,0.472,0.335]},{"c":1,"acres":22875,"ndvi":[0.238,0.254,0.303,0.273,0.314,0.404,0.743,0.702,0.538,0.319,0.28,0.269]},{"c":2,"acres":18617,"ndvi":[0.224,0.24,0.322,0.34,0.399,0.401,0.402,0.376,0.337,0.302,0.264,0.251]},{"c":3,"acres":7292,"ndvi":[0.261,0.269,0.366,0.423,0.56,0.255,0.581,0.514,0.472,0.437,0.372,0.337]},{"c":4,"acres":20094,"ndvi":[0.313,0.327,0.438,0.497,0.596,0.598,0.629,0.601,0.568,0.499,0.425,0.404]},{"c":5,"acres":10141,"ndvi":[0.222,0.229,0.299,0.273,0.32,0.327,0.445,0.569,0.655,0.559,0.342,0.288]},{"c":6,"acres":7187,"ndvi":[0.323,0.275,0.351,0.457,0.777,0.785,0.448,0.364,0.554,0.694,0.543,0.331]},{"c":7,"acres":15984,"ndvi":[0.274,0.275,0.361,0.404,0.629,0.749,0.629,0.413,0.337,0.344,0.352,0.324]}],"climate":[{"m":1,"rain":3.3,"t":24.3,"tmax":32.6},{"m":2,"rain":3.3,"t":25.9,"tmax":36.3},{"m":3,"rain":7.6,"t":28.6,"tmax":39.3},{"m":4,"rain":14.8,"t":31.2,"tmax":41.7},{"m":5,"rain":62.0,"t":33.0,"tmax":43.1},{"m":6,"rain":130.5,"t":31.2,"tmax":40.7},{"m":7,"rain":157.8,"t":29.0,"tmax":36.3},{"m":8,"rain":158.7,"t":28.7,"tmax":35.3},{"m":9,"rain":191.1,"t":28.0,"tmax":34.4},{"m":10,"rain":117.6,"t":27.5,"tmax":34.1},{"m":11,"rain":47.0,"t":25.5,"tmax":32.6},{"m":12,"rain":11.5,"t":24.0,"tmax":30.9}],"sens":[{"key":"stalk_dm_t_ha","name":"Dry tobacco stalk yield","unit":"t DM/ha","low":1.5,"base":2.5,"high":4.0,"npv_low":912834.197850333,"npv_high":3943173.27199554},{"key":"price_biochar","name":"Biochar credit price (industrial India benchmark)","unit":"USD/t","low":100.0,"base":135.0,"high":160.0,"npv_low":854579.735926547,"npv_high":3079473.93188916},{"key":"biochar_c_content","name":"Organic carbon content of biochar","unit":"fraction","low":0.45,"base":0.55,"high":0.7,"npv_low":1282479.33554494,"npv_high":3461720.35025627},{"key":"artisanal_discount","name":"Discount for artisanal-kiln biochar credits","unit":"fraction","low":0.1,"base":0.25,"high":0.4,"npv_low":3144622.84112434,"npv_high":1189900.93099823},{"key":"stalk_handling_inr_t","name":"Stalk collection, pyrolysis labour and spreading","unit":"INR/t stalk","low":800.0,"base":1200.0,"high":2000.0,"npv_low":2698755.5057459,"npv_high":1159421.08320906},{"key":"discount_rate","name":"Discount rate","unit":"fraction","low":0.08,"base":0.1,"high":0.14,"npv_low":2629234.50510005,"npv_high":1558137.95290166},{"key":"adopt_y3","name":"Share of farmers enrolled by year 3 onward","unit":"fraction","low":0.6,"base":0.8,"high":0.95,"npv_low":1677472.66629707,"npv_high":2570536.44571283},{"key":"price_tree","name":"ARR / tree credit price","unit":"USD/t","low":10.0,"base":14.25,"high":25.0,"npv_low":2102423.91923562,"npv_high":2396141.96275795},{"key":"neem_survival","name":"Long-run neem survival rate","unit":"fraction","low":0.5,"base":0.7,"high":0.85,"npv_low":2107207.32737299,"npv_high":2244471.55971242}],"sensBase":2185644.03156695,"neem":[0.0013,0.0065,0.0163,0.0304,0.0484,0.0696,0.0934,0.1191,0.1464,0.1745,0.2032,0.232,0.2607,0.2889,0.3166,0.3435,0.3694,0.3945,0.4184,0.4413],"soil":[0.544,2.794,2.139,1.703,1.41,1.212,1.075,0.977,0.907,0.854,0.813,0.781,0.753,0.73,0.709,0.689,0.672,0.655,0.639,0.623],"summ":{"zones_included":"A","farmers":"1833.0","area_ha":"2581.1","avg_farm_ha":"1.408","biochar_tco2_per_t_stalk":"0.4356","stalk_t_per_ha_collected":"1.75","biochar_rate_t_ha":"0.525","trees_per_farm":"53.86","soil_20yr_cum_tco2_ha_base":"20.79","soil_20yr_cum_tco2_ha_soilgrids_soc":"20.79","soil_initial_soc_tc_ha":"21.75","soil_iom_share":"0.863","climate_source":"Earth Engine CHIRPS/ERA5-Land 2015-2024","neem_stock_age20_tco2_tree":"0.4413","annual_rain_mm":"905.2","annual_pet_mm":"2938.8"}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>Math.round(x).toLocaleString('en-US');
+const usd=x=>{const s=x<0?'−':'',a=Math.abs(x);return s+(a>=1e6?'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M':'$'+Math.round(a/1e3)+'k')};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const byId=Object.fromEntries(D.scen.map(s=>[s.id,s]));
+const K={vcu:'Total VCUs',pay:'Total payout (carbon revenue)',inv:'Total investment',gain:'Net gain (payout - investment)',npv:'NPV, carbon-funded',inr:'Average farmer income at full scale (INR/farmer/yr)',pb:'Payback year (before farmer payments)',far:'Farmers in project area',fpay:'Farmer payments (NPV)',peak:'Peak cash needed before income catches up',ret:'Return per $1 invested'};
+const tip=document.createElement('div');tip.className='tip';
+function showTip(fig,e,html){if(!tip.parentNode||tip.parentNode!==fig)fig.appendChild(tip);tip.innerHTML=html;const r=fig.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top-36;if(x>r.width-170)x-=190;tip.style.left=x+'px';tip.style.top=Math.max(0,y)+'px';tip.style.opacity=1}
+function hideTip(){tip.style.opacity=0}
+function svgIn(el,draw){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s);const f=()=>draw(s,s.clientWidth,s.clientHeight);const ro=new ResizeObserver(f);ro.observe(el);return f}
+
+/* headline figures (S3) */
+const s3=byId.S3;
+$('kpis').innerHTML=[[s3[K.vcu],'t CO₂e credited, 20 years',num,true],[s3[K.pay],'carbon payout',usd],[s3[K.gain],'net gain after all costs',usd],['₹'+num(s3[K.inr]),'per farmer per year',x=>x],['Year '+s3[K.pb],'payback',x=>x]].map(([v,l,f,lead])=>`<div class="kpi${lead?' lead':''}"><b>${esc(f(v))}</b><span>${esc(l)}</span></div>`).join('');
+$('kpinote').textContent=`Recommended design S3: ${num(s3[K.far])} Burley farmers across Bapatla, Guntur, Palnadu and Prakasam; ${usd(s3[K.inv])} invested over 20 years.`;
+
+/* map */
+const B={w:79.60062,e:79.87981,s:15.91491,n:16.18513};
+const L=[
+ {id:'tobacco',name:'Tobacco',src:'img/tobacco.png',title:'6,419 acres of tobacco in a 30 × 30 km box',text:'Bright green: fields in the rabi crop group that are still green in February (Option B rule). Grey: other cropland. Dark: towns, scrub, water.',leg:[['#9fe05a','Tobacco (Option B)'],['#5b5f55','Other cropland'],['#1b1f1a','Not cropland']]},
+ {id:'groups',name:'Crop groups',src:'img/clusters.png',title:'Eight growth patterns, one of them tobacco',text:'Each colour is a k-means group of pixels with a similar October–March greenness curve. Group 1 (green) is the rabi crop harvested in February–March.',leg:[['#9fe05a','1 · rabi, harvested Feb–Mar'],['#7d8a6a','0 · long rabi crop'],['#b9a36a','5 · late-sown crop'],['#5b8fa8','6 · monsoon crop'],['#a8724f','7 · monsoon crop'],['#3f7a5a','4 · trees, orchards'],['#8a7458','2 · fallow, sparse'],['#6d6a8c','3 · mixed']]},
+ {id:'ndvi',name:'Greenness by month',src:'img/ndvi_dec.jpg',title:'The season greens up in December and empties by March',text:'NDVI from Sentinel-2 near-infrared and red bands. Drag the slider through the 2024–25 rabi season.',ramp:'linear-gradient(90deg,#3a2a1c,#7a5a36,#a9a24e,#5f9a2e,#1f5d1a)',rl:['Bare soil','Dense crop']},
+ {id:'burn',name:'Burn index',src:'img/dnbr.jpg',title:'Fields lose their green between January and April',text:'Drop in the normalised burn ratio, January to April 2025, cropland only. Harvest and burning both raise it, so it screens rather than proves burning; FIRMS fire points confirm 7.4% of tobacco area.',ramp:'linear-gradient(90deg,#4a4e46,#7d7466,#c98a3c,#d8542a,#ffd0a0)',rl:['No change','Strong drop']}];
+const months=['oct','nov','dec','jan','feb','mar'],mname=['October 2024','November 2024','December 2024','January 2025','February 2025','March 2025'];
+let cur='tobacco';
+function setLayer(id){cur=id;const l=L.find(x=>x.id===id);
+ for(const b of $('layers').children)b.setAttribute('aria-pressed',b.dataset.id===id);
+ $('layerTitle').textContent=l.title;$('layerText').textContent=l.text;$('monthBox').hidden=id!=='ndvi';
+ $('layerImg').src=id==='ndvi'?`img/ndvi_${months[+$('month').value]}.jpg`:l.src;
+ $('legend').innerHTML=l.leg?l.leg.map(([c,t])=>`<div><i style="background:${c}"></i>${esc(t)}</div>`).join(''):`<div style="display:block"><div class="ramp" style="background:${l.ramp}"></div><div class="ramplbl"><span>${esc(l.rl[0])}</span><span>${esc(l.rl[1])}</span></div></div>`;
+ try{localStorage.setItem('gtc-layer',id)}catch(e){}}
+$('layers').innerHTML=L.map(l=>`<button type="button" data-id="${l.id}" aria-pressed="false">${esc(l.name)}</button>`).join('');
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLayer(b.dataset.id)});
+$('month').addEventListener('input',()=>{$('monthName').textContent=mname[+$('month').value];if(cur==='ndvi')$('layerImg').src=`img/ndvi_${months[+$('month').value]}.jpg`});
+$('monthName').textContent=mname[2];
+let start='tobacco';try{start=localStorage.getItem('gtc-layer')||'tobacco'}catch(e){}
+setLayer(L.some(l=>l.id===start)?start:'tobacco');
+const mapEl=$('map');
+mapEl.addEventListener('mousemove',e=>{const r=mapEl.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;$('readout').textContent=`${(B.n-fy*(B.n-B.s)).toFixed(4)}° N, ${(B.w+fx*(B.e-B.w)).toFixed(4)}° E`});
+function scaleBar(){const r=mapEl.getBoundingClientRect(),kmW=(B.e-B.w)*111.32*Math.cos(16.05*Math.PI/180);$('scale').querySelector('i').style.width=(5/kmW*r.width)+'px'}
+const roMap=new ResizeObserver(scaleBar);roMap.observe(mapEl);
+
+/* crop-group curves */
+const mlab=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+svgIn($('curves'),(s,W,H)=>{const m={l:40,r:110,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;if(w<40)return;
+ const x=i=>m.l+i*w/11,y=v=>m.t+h-(v-.1)/(.9-.1)*h;let g='';
+ for(const v of [.2,.4,.6,.8])g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--rule')}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;
+ g+=`<rect x="${x(4)}" y="${m.t}" width="${x(9)-x(4)}" height="${h}" fill="${css('--leaf')}" opacity=".07"/><text x="${x(4)+4}" y="${m.t+14}">Rabi season</text>`;
+ mlab.forEach((t,i)=>{if(W<520&&i%2)return;g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${t}</text>`});
+ const order=[...D.clusters].sort((a,b)=>(a.c===1)-(b.c===1));
+ for(const c of order){const hi=c.c===1;g+=`<polyline class="cl" data-c="${c.c}" fill="none" stroke="${hi?css('--leaf'):css('--grey')}" stroke-width="${hi?3.5:1.6}" points="${c.ndvi.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><polyline class="hit" data-c="${c.c}" fill="none" stroke="transparent" stroke-width="14" points="${c.ndvi.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`}
+ const t=D.clusters.find(c=>c.c===1);g+=`<text class="lab" x="${x(11)+8}" y="${y(t.ndvi[11])+4}" style="fill:${css('--leaf')}">Group 1: tobacco</text><text x="${x(11)+8}" y="${y(t.ndvi[11])+20}">and gram</text>`;
+ s.innerHTML=g;
+ for(const p of s.querySelectorAll('.hit')){const c=D.clusters.find(k=>k.c==p.dataset.c);p.addEventListener('mousemove',e=>showTip($('curves'),e,`Group ${c.c}: ${num(c.acres)} acres · peak NDVI ${Math.max(...c.ndvi).toFixed(2)}`));p.addEventListener('mouseleave',hideTip)}});
+
+/* neem sparkline */
+svgIn($('neem'),(s,W,H)=>{const m={l:4,r:60,t:8,b:20},w=W-m.l-m.r,h=H-m.t-m.b,mx=Math.max(...D.neem);const x=i=>m.l+i*w/19,y=v=>m.t+h-v/mx*h;
+ s.innerHTML=`<path d="M${x(0)},${y(0)} ${D.neem.map((v,i)=>'L'+x(i)+','+y(v)).join(' ')} L${x(19)},${m.t+h} L${x(0)},${m.t+h}Z" fill="${css('--leaf')}" opacity=".18"/><polyline fill="none" stroke="${css('--leaf')}" stroke-width="2" points="${D.neem.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><text x="${x(19)+6}" y="${y(D.neem[19])+4}" class="lab">${D.neem[19].toFixed(2)} t</text><text x="${m.l}" y="${H-4}">Year 1</text><text x="${x(19)}" y="${H-4}" text-anchor="end">Year 20</text>`});
+
+/* rainfall + calendar */
+svgIn($('rain'),(s,W,H)=>{const m={l:44,r:10,t:44,b:26},w=W-m.l-m.r,h=H-m.t-m.b;const cal=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+ const order=[6,7,8,9,10,11,12,1,2,3,4,5].map(mm=>D.climate.find(c=>c.m===mm));const mx=Math.max(...order.map(c=>c.rain));const bw=w/12;let g='';
+ for(const v of [50,100,150])g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${m.t+h-v/mx*h}" y2="${m.t+h-v/mx*h}" stroke="${css('--rule')}"/><text x="${m.l-8}" y="${m.t+h-v/mx*h+4}" text-anchor="end">${v}</text>`;
+ order.forEach((c,i)=>{const bh=c.rain/mx*h;g+=`<rect class="rb" data-i="${i}" x="${m.l+i*bw+bw*.18}" y="${m.t+h-bh}" width="${bw*.64}" height="${bh}" rx="3" fill="${i>=4&&i<=8?css('--leaf'):css('--grey')}"/>`;if(!(W<520&&i%2))g+=`<text x="${m.l+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${cal[i]}</text>`});
+ const band=(a,b,t,c)=>`<rect x="${m.l+a*bw}" y="8" width="${(b-a)*bw}" height="6" rx="3" fill="${c}"/><text x="${m.l+a*bw}" y="32" class="lab">${t}</text>`;
+ g+=band(0,4,W<520?'Fallow':'Kharif fallow',css('--grey'))+band(4,10,W<520?'Tobacco':'Burley tobacco in field',css('--leaf'))+band(9,12,W<520?'Kilns':'Kilns, planting',css('--pink'));
+ g+=`<text x="${m.l-8}" y="${m.t-6}" text-anchor="end">mm</text>`;s.innerHTML=g;
+ for(const r of s.querySelectorAll('.rb')){const c=order[+r.dataset.i];r.addEventListener('mousemove',e=>showTip($('rain'),e,`${cal[+r.dataset.i]}: ${c.rain} mm · ${c.t}°C mean`));r.addEventListener('mouseleave',hideTip)}});
+
+/* scenarios */
+let sel='S3';
+$('sbtn').innerHTML=D.scen.map(s=>`<button type="button" data-id="${s.id}" aria-pressed="false">${esc(s.id)} · ${esc(s.name.replace(/^\+ /,''))}</button>`).join('');
+$('sbtn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.id;renderScen()}});
+let drawCum,drawVcu;
+function renderScen(){const s=byId[sel];
+ for(const b of $('sbtn').children)b.setAttribute('aria-pressed',b.dataset.id===sel);
+ $('swhy').textContent=s.why;
+ $('skpis').innerHTML=[[usd(s[K.npv]),'project NPV at 10%',s[K.npv]>=0],[num(s[K.vcu]),'t CO₂e credited'],['₹'+num(s[K.inr]),'per farmer per year'],[num(s[K.far]),'farmers']].map(([v,l,lead])=>`<div class="kpi${lead?' lead':''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ const mx=Math.max(...D.scen.map(x=>x[K.pay]));
+ $('invest').innerHTML=[['Investment',s[K.inv],''],['Payout',s[K.pay],'pay'],['Net gain',s[K.gain],'']].map(([l,v,c])=>`<div class="row"><span>${l}</span><div><div class="bar ${c}" style="width:${Math.max(0,v)/mx*100}%;${l==='Net gain'?'background:'+css('--ink'):''}"></div></div><span class="v">${usd(v)}</span></div>`).join('')+
+  `<div class="row"><span>Return per $1</span><div class="mute small">Peak cash needed ${usd(s[K.peak])}; payback year ${esc(s[K.pb])}</div><span class="v">$${s[K.ret].toFixed(2)}</span></div>`;
+ drawCum&&drawCum();drawVcu&&drawVcu()}
+drawCum=svgIn($('cum'),(s,W,H)=>{const m={l:56,r:W<520?60:86,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;if(w<40)return;
+ const all=D.scen.flatMap(x=>x.cum),lo=Math.min(0,...all),hi=Math.max(...all);const x=i=>m.l+i*w/19,y=v=>m.t+h-(v-lo)/(hi-lo)*h;let g='';
+ const step=hi-lo>4e6?2e6:5e5;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?css('--ink'):css('--rule')}"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v===0?'0':usd(v)}</text>`;
+ for(const i of [0,4,9,14,19])g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">Y${i+1}</text>`;
+ const others=D.scen.filter(z=>z.id!==sel),me=byId[sel];
+ for(const z of others)g+=`<polyline fill="none" stroke="${css('--grey')}" stroke-width="1.5" points="${z.cum.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><text x="${x(19)+6}" y="${y(z.cum[19])+4}">${z.id}</text>`;
+ g+=`<polyline fill="none" stroke="${css('--leaf')}" stroke-width="3.5" points="${me.cum.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><text class="lab" x="${x(19)+6}" y="${y(me.cum[19])+4}" style="fill:${css('--leaf')}">${me.id} ${usd(me.cum[19])}</text>`;
+ g+=me.cum.map((v,i)=>`<circle class="pt" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent"/>`).join('');s.innerHTML=g;
+ for(const c of s.querySelectorAll('.pt'))c.addEventListener('mousemove',e=>showTip($('cum'),e,`${me.id}, year ${+c.dataset.i+1}: ${usd(me.cum[+c.dataset.i])}`)),c.addEventListener('mouseleave',hideTip)});
+drawVcu=svgIn($('vcu'),(s,W,H)=>{const m={l:56,r:10,t:30,b:26},w=W-m.l-m.r,h=H-m.t-m.b;if(w<40)return;const me=byId[sel];
+ const ser=[['Biochar',css('--leaf')],['Neem trees',css('--leaf2')],['Soil carbon',css('--pink')]];const tot=me.vcu.Biochar.map((_,i)=>ser.reduce((a,[k])=>a+me.vcu[k][i],0));
+ const mx=Math.max(...D.scen.flatMap(z=>z.vcu.Biochar.map((_,i)=>ser.reduce((a,[k])=>a+z.vcu[k][i],0))));const bw=w/20,y=v=>v/mx*h;let g='';
+ for(const v of [mx/2,mx])g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${m.t+h-y(v)}" y2="${m.t+h-y(v)}" stroke="${css('--rule')}"/><text x="${m.l-8}" y="${m.t+h-y(v)+4}" text-anchor="end">${num(v/1000)}k</text>`;
+ for(let i=0;i<20;i++){let b=0;for(const [k,c] of ser){const v=me.vcu[k][i];if(!v)continue;g+=`<rect class="vb" data-i="${i}" x="${m.l+i*bw+bw*.14}" y="${m.t+h-y(b+v)}" width="${bw*.72}" height="${Math.max(0,y(v)-1.5)}" rx="2" fill="${c}"/>`;b+=v}if(!(W<520&&i%2))g+=`<text x="${m.l+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${i+1}</text>`}
+ let lx=m.l;for(const [k,c] of ser){if(!me.vcu[k].some(Boolean))continue;g+=`<rect x="${lx}" y="6" width="12" height="12" rx="2" fill="${c}"/><text x="${lx+18}" y="16" class="lab">${k}</text>`;lx+=k.length*8+44}
+ s.innerHTML=g;for(const r of s.querySelectorAll('.vb'))r.addEventListener('mousemove',e=>{const i=+r.dataset.i;showTip($('vcu'),e,`Year ${i+1}: ${num(tot[i])} t (biochar ${num(me.vcu.Biochar[i])}, neem ${num(me.vcu['Neem trees'][i])}, soil ${num(me.vcu['Soil carbon'][i])})`)}),r.addEventListener('mouseleave',hideTip)});
+renderScen();
+
+/* weighted scoring */
+const crit=[K.npv,K.fpay,K.vcu];
+function renderScore(){const w=[0,1,2].map(i=>+$('w'+i).value);w.forEach((v,i)=>$('o'+i).textContent=v.toFixed(2)+'×');const sw=w.reduce((a,b)=>a+b,0)||1;
+ const rng=crit.map(k=>[Math.min(...D.scen.map(s=>s[k])),Math.max(...D.scen.map(s=>s[k]))]);
+ const rows=D.scen.map(s=>{const sc=crit.map((k,j)=>100*(s[k]-rng[j][0])/((rng[j][1]-rng[j][0])||1));return{s,sc,t:sc.reduce((a,v,j)=>a+v*w[j],0)/sw}}).sort((a,b)=>b.t-a.t);
+ $('score').innerHTML=`<thead><tr><th>Rank</th><th>Design</th><th>Company</th><th>Farmers</th><th>Environment</th><th>Weighted</th></tr></thead><tbody>`+rows.map((r,i)=>`<tr class="${i===0?'win':''}"><td>${i+1}</td><td style="text-align:left">${esc(r.s.id)} · ${esc(r.s.name.replace(/^\+ /,''))}</td>${r.sc.map(v=>`<td>${v.toFixed(0)}</td>`).join('')}<td><b>${r.t.toFixed(1)}</b></td></tr>`).join('')+'</tbody>';
+ $('bestTitle').textContent=`With these weights, ${rows[0].s.id} (${rows[0].s.name.replace(/^\+ /,'')}) comes first`;
+ try{localStorage.setItem('gtc-w',JSON.stringify(w))}catch(e){}}
+try{const w=JSON.parse(localStorage.getItem('gtc-w')||'null');if(Array.isArray(w))w.forEach((v,i)=>$('w'+i).value=v)}catch(e){}
+for(const i of [0,1,2])$('w'+i).addEventListener('input',renderScore);
+renderScore();
+
+/* tornado */
+const names={stalk_dm_t_ha:'Dry stalk yield (1.5–4 t/ha)',price_biochar:'Biochar price ($100–160/t)',artisanal_discount:'Artisanal-kiln discount (10–40%)',biochar_c_content:'Biochar carbon content (45–70%)',stalk_handling_inr_t:'Stalk handling (₹800–2,000/t)',adopt_y3:'Farmer enrolment (60–95%)',discount_rate:'Discount rate (8–14%)',price_tree:'Tree credit price ($10–25/t)',neem_survival:'Neem survival (50–85%)'};
+const tr=[...D.sens].sort((a,b)=>Math.abs(b.npv_high-b.npv_low)-Math.abs(a.npv_high-a.npv_low));const tmax=Math.max(...tr.flatMap(r=>[r.npv_low,r.npv_high]))*1.12;
+$('torn').innerHTML=tr.map(r=>{const lo=Math.min(r.npv_low,r.npv_high),hi=Math.max(r.npv_low,r.npv_high);return `<div class="trow"><span>${esc(names[r.key]||r.name)}</span><div class="ttrack"><em style="right:${100-lo/tmax*100+1}%">${usd(lo)}</em><div class="seg2" style="left:${lo/tmax*100}%;width:${(hi-lo)/tmax*100}%"></div><div class="base" style="left:${D.sensBase/tmax*100}%"></div><em style="left:${hi/tmax*100+1}%">${usd(hi)}</em></div></div>`}).join('');
+
+/* gallery */
+const G=[
+ {f:'img/shots/satellite_fields.jpg',c:'Satellite',t:'Smallholder tobacco country west of Vinukonda on black soil.'},
+ {f:'img/shots/tobacco_layer_ainavolu.jpg',c:'Fields',t:'Option B tobacco layer near Ainavolu, on the Kurichedu–Vinukonda road.'},
+ {f:'img/shots/digitised_field.jpg',c:'Fields',t:'A digitised tobacco field; its boundary sets field size and edge length.'},
+ {f:'img/shots/cluster_detail.jpg',c:'Earth Engine',t:'Crop-growth groups at 20 m before the tobacco rule is applied.'},
+ {f:'img/shots/earth_engine_editor.jpg',c:'Earth Engine',t:'The Earth Engine script, layers and export tasks.'},
+ {f:'img/shots/ndvi_curves.jpg',c:'Charts',t:'NDVI and NDRE curves of clicked fields: peak in December–January, gone by March.'},
+ {f:'img/shots/console_summary.jpg',c:'Charts',t:'45 scenes used; scenes per month and greenness at Vinukonda.'},
+ {f:'img/shots/pipe_cropland.jpg',c:'Satellite',t:'First-pass rabi crop pixels (red) over the study tiles.'},
+ {f:'img/shots/pipe_groups.jpg',c:'Satellite',t:'The eight growth-curve groups over satellite imagery.'},
+ {f:'img/shots/pipe_tobacco.jpg',c:'Satellite',t:'Final tobacco fields (green) over satellite imagery.'},
+ {f:'img/tobacco.png',c:'Map layers',t:'Final tobacco mask exported from the model.'},
+ {f:'img/clusters.png',c:'Map layers',t:'All eight crop-growth groups.'},
+ {f:'img/dnbr.jpg',c:'Map layers',t:'Burn-index change, January to April 2025.'}];
+const cats=['All',...new Set(G.map(g=>g.c))];let gc='All';
+$('gbtn').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c==='All'}">${esc(c)}</button>`).join('');
+function renderGal(){for(const b of $('gbtn').children)b.setAttribute('aria-pressed',b.dataset.c===gc);
+ $('gal').innerHTML=G.map((g,i)=>[g,i]).filter(([g])=>gc==='All'||g.c===gc).map(([g,i])=>`<figure data-i="${i}" tabindex="0"><img src="${esc(g.f)}" alt="${esc(g.t)}" loading="lazy"><figcaption>${esc(g.c)} · ${esc(g.t)}</figcaption></figure>`).join('')}
+$('gbtn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gc=b.dataset.c;renderGal()}});
+const open=i=>{const g=G[i];$('lbimg').src=g.f;$('lbimg').alt=g.t;$('lbcap').textContent=g.t;try{$('lb').showModal()}catch(e){}};
+$('gal').addEventListener('click',e=>{const f=e.target.closest('figure');if(f)open(+f.dataset.i)});
+$('gal').addEventListener('keydown',e=>{const f=e.target.closest('figure');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+f.dataset.i)}});
+$('pipe').addEventListener('click',e=>{const f=e.target.closest('figure');if(f)open(+f.dataset.i)});
+$('pipe').addEventListener('keydown',e=>{const f=e.target.closest('figure');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+f.dataset.i)}});
+$('lbx').addEventListener('click',()=>$('lb').close());
+$('lb').addEventListener('click',e=>{if(e.target===$('lb'))$('lb').close()});
+renderGal();
+}
+</script>
+</body>
+</html>
