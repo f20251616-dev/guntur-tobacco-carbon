@@ -132,8 +132,8 @@ wa.cell(row=r, column=1, value="Project scale (from data/zones.csv, included zon
 for j in range(1, 9):
     wa.cell(row=r, column=j).fill = SUB
 for key, label, unit, val in [
-    ("proj_farmers", "Farmers in project area", "farmers", sum(float(z["farmers"]) for z in zones)),
-    ("proj_acres", "Tobacco area in project area", "acres", sum(float(z["area_acres"]) for z in zones)),
+    ("zoneA_farmers", "Farmers in mapped Vinukonda area", "farmers", sum(float(z["farmers"]) for z in zones)),
+    ("zoneA_acres", "Tobacco area in mapped Vinukonda area", "acres", sum(float(z["area_acres"]) for z in zones)),
 ]:
     r += 1
     for j, v in enumerate([key, label, val, unit, None, None, zones[0]["status"], zones[0]["source"]], 1):
@@ -146,7 +146,13 @@ wa.cell(row=r, column=1, value="Derived values (calculated, do not type over)").
 for j in range(1, 9):
     wa.cell(row=r, column=j).fill = SUB
 derived = [
-    ("proj_ha", "Tobacco area in project area", "ha", f"={A['proj_acres']}/{A['acres_per_ha']}", NUM),
+    ("proj_farmers", "Farmers in project (per scale switch)", "farmers",
+     f"=IF({A['scale_choice']}=2,{A['belt_farmers']},{A['zoneA_farmers']})", NUM),
+    ("proj_acres", "Tobacco area in project (per scale switch)", "acres",
+     f"=IF({A['scale_choice']}=2,{A['belt_acres']},{A['zoneA_acres']})", NUM),
+    ("n_projects", "Verra projects (biochar + optional soil + optional trees)", "projects",
+     f"=1+{A['include_soil']}+{A['include_trees']}", "0"),
+    ("proj_ha", "Tobacco area in project", "ha", "={PA}/" + A['acres_per_ha'], NUM),
     ("trees_per_farm", "Surviving neem trees per farmer", "trees/farmer",
      f"={A['avg_farm_ha']}/{A['avg_field_ha']}*4*SQRT({A['avg_field_ha']}*10000)*{A['field_shape_factor']}"
      f"*{A['boundary_plantable_share']}/{A['neem_spacing_m']}*{A['neem_survival']}", DEC),
@@ -161,6 +167,7 @@ derived = [
      f"={A['price_biochar']}*(1-{A['artisanal_discount']})", DEC),
 ]
 for key, label, unit, formula, fmt in derived:
+    formula = formula.replace("{PA}", A.get("proj_acres", "")).replace("{PF}", A.get("proj_farmers", ""))
     r += 1
     wa.cell(row=r, column=1, value=key).font = BLACK
     wa.cell(row=r, column=2, value=label).font = BLACK
@@ -253,7 +260,7 @@ R["area"] = line(wt, row, "Tobacco area enrolled", "ha",
                  lambda i, c: f"={A['proj_ha']}*{c}{R['share']}", NUM, total=False)
 row += 2
 R["cover"] = line(wt, row, "Cover-crop area (VM0042)", "ha",
-                  lambda i, c: f"={c}{R['area']}*{A['soil_cover_adoption']}", NUM, total=False)
+                  lambda i, c: f"={c}{R['area']}*{A['soil_cover_adoption']}*{A['include_soil']}", NUM, total=False)
 row += 1
 R["cover_new"] = line(wt, row, "New cover-crop area this year (cohort)", "ha",
                       lambda i, c: f"={c}{R['cover']}" if i == 0 else f"={c}{R['cover']}-{YC[i-1]}{R['cover']}",
@@ -280,7 +287,7 @@ R["kilns_new"] = line(wt, row, "Kilns bought (expansion + replacement)", "kilns"
                       NUM)
 row += 2
 R["trees"] = line(wt, row, "Surviving neem trees (VM0047)", "trees",
-                  lambda i, c: f"={c}{R['farmers']}*{A['trees_per_farm']}", NUM, total=False)
+                  lambda i, c: f"={c}{R['farmers']}*{A['trees_per_farm']}*{A['include_trees']}", NUM, total=False)
 row += 1
 R["trees_new"] = line(wt, row, "New surviving trees this year (cohort)", "trees",
                       lambda i, c: f"={c}{R['trees']}" if i == 0 else f"={c}{R['trees']}-{YC[i-1]}{R['trees']}",
@@ -416,8 +423,9 @@ row += 1
 V["rev"] = line(wf, row, "Gross carbon revenue", "USD",
                 lambda i, c: f"=SUM({c}{V['rev_bc']}:{c}{V['rev_tree']})", USD)
 row += 1
-V["farmer"] = line(wf, row, "Less: farmer share of revenue", "USD",
-                   lambda i, c: f"=-{c}{V['rev']}*{A['farmer_share']}", USD)
+V["farmer"] = row
+FARMER_ROW = row
+row += 0
 
 row += 2
 head(wf, row, "Direct costs: biochar (VM0044)", C0 + Y)
@@ -448,7 +456,7 @@ V["c_samp"] = line(wf, row, "Soil sampling and lab", "USD",
 row += 1
 V["c_soil_ver"] = line(wf, row, "Verification (in verification years)", "USD",
                        lambda i, c: (f"=-IF(MOD({yr(c)},{A['soil_verif_years']})=0,"
-                                     f"{A['verification_usd']}+{A['verra_verif_review_usd']},0)"), USD)
+                                     f"{A['verification_usd']}+{A['verra_verif_review_usd']},0)*"+A['include_soil']), USD)
 row += 1
 V["d_soil"] = line(wf, row, "Total soil direct costs", "USD",
                    lambda i, c: f"=SUM({c}{V['c_seed']}:{c}{V['c_soil_ver']})", USD)
@@ -464,7 +472,7 @@ V["c_maint"] = line(wf, row, "Maintenance (years 1-3 after planting)", "USD",
 row += 1
 V["c_tree_ver"] = line(wf, row, "Verification (in verification years)", "USD",
                        lambda i, c: (f"=-IF(MOD({yr(c)},{A['soil_verif_years']})=0,"
-                                     f"{A['verification_usd']}+{A['verra_verif_review_usd']},0)"), USD)
+                                     f"{A['verification_usd']}+{A['verra_verif_review_usd']},0)*"+A['include_trees']), USD)
 row += 1
 V["d_tree"] = line(wf, row, "Total tree direct costs", "USD",
                    lambda i, c: f"=SUM({c}{V['c_sap']}:{c}{V['c_tree_ver']})", USD)
@@ -472,8 +480,8 @@ V["d_tree"] = line(wf, row, "Total tree direct costs", "USD",
 row += 2
 head(wf, row, "Shared costs", C0 + Y)
 row += 1
-V["c_setup"] = line(wf, row, "Project setup x3 projects (PDD, validation, listing, registration)", "USD",
-                    lambda i, c: (f"=-IF({yr(c)}=1,3*({A['pdd_usd']}+{A['validation_usd']}"
+V["c_setup"] = line(wf, row, "Project setup per Verra project (PDD, validation, listing, registration)", "USD",
+                    lambda i, c: (f"=-IF({yr(c)}=1,{A['n_projects']}*({A['pdd_usd']}+{A['validation_usd']}"
                                   f"+{A['verra_listing_usd']}+{A['verra_registration_usd']}),0)"), USD)
 row += 1
 V["c_staff"] = line(wf, row, "Field officers", "USD",
@@ -491,6 +499,15 @@ row += 1
 V["d_shared"] = line(wf, row, "Total shared costs", "USD",
                      lambda i, c: f"=SUM({c}{V['c_setup']}:{c}{V['c_levy']})", USD)
 
+row += 2
+head(wf, row, "Farmer payments", C0 + Y)
+row += 1
+V["value"] = line(wf, row, "Net value before farmer payments (revenue less all costs)", "USD",
+                  lambda i, c: (f"={c}{V['rev']}+{c}{V['d_bc']}+{c}{V['d_soil']}"
+                                f"+{c}{V['d_tree']}+{c}{V['d_shared']}"), USD)
+line(wf, FARMER_ROW, "Less: farmer payments (basis per Assumptions switch)", "USD",
+     lambda i, c: (f"=-IF({A['farmer_share_basis']}=2,MAX(0,{c}{V['value']})*{A['farmer_share_net']},"
+                   f"{c}{V['rev']}*{A['farmer_share']})"), USD)
 row += 2
 head(wf, row, "Net cash flow", C0 + Y)
 row += 1
@@ -511,16 +528,16 @@ V["be"] = line(wf, row, "Break-even helper (year if cumulative >= 0)", "year",
 
 # contribution by methodology (direct margin after farmer share)
 row += 2
-head(wf, row, "Margin by methodology (after farmer share and direct costs)", C0 + Y)
+head(wf, row, "Margin by methodology (revenue less direct costs, before farmer payments)", C0 + Y)
 row += 1
 V["m_bc"] = line(wf, row, "Biochar margin", "USD",
-                 lambda i, c: f"={c}{V['rev_bc']}*(1-{A['farmer_share']})+{c}{V['d_bc']}", USD)
+                 lambda i, c: f"={c}{V['rev_bc']}+{c}{V['d_bc']}", USD)
 row += 1
 V["m_soil"] = line(wf, row, "Soil margin", "USD",
-                   lambda i, c: f"={c}{V['rev_soil']}*(1-{A['farmer_share']})+{c}{V['d_soil']}", USD)
+                   lambda i, c: f"={c}{V['rev_soil']}+{c}{V['d_soil']}", USD)
 row += 1
 V["m_tree"] = line(wf, row, "Tree margin", "USD",
-                   lambda i, c: f"={c}{V['rev_tree']}*(1-{A['farmer_share']})+{c}{V['d_tree']}", USD)
+                   lambda i, c: f"={c}{V['rev_tree']}+{c}{V['d_tree']}", USD)
 
 # CSR scenario rows
 row += 2
@@ -572,7 +589,9 @@ items = [
     ("Average farmer income at full scale (USD/farmer/yr)", f"=AVERAGE(CashFlow!${YC[2]}${V['fpf']}:${YC[-1]}${V['fpf']})", USD),
     ("Average farmer income at full scale (INR/farmer/yr)", None, NUM),
     ("Cost per VCU (PV costs / total VCUs)", None, DEC),
-    ("NPV by methodology (margin after farmer share)", None, None),
+    ("NPV of value created, before farmer payments", None, None),
+    ("Total net value (NPV)", f"=SUMPRODUCT({rng(V['value'])},{rng(V['df'])})", USD),
+    ("Farmer payments (NPV)", f"=-SUMPRODUCT({rng(V['farmer'])},{rng(V['df'])})", USD),
     ("Biochar", f"=SUMPRODUCT({rng(V['m_bc'])},{rng(V['df'])})", USD),
     ("Soil carbon", f"=SUMPRODUCT({rng(V['m_soil'])},{rng(V['df'])})", USD),
     ("Neem trees", f"=SUMPRODUCT({rng(V['m_tree'])},{rng(V['df'])})", USD),
@@ -642,9 +661,10 @@ checks = [
      f"=SUM({rng(K['tree_iss'], 'Credits')})", f"=SUM({rng(K['tree_net'], 'Credits')})"),
     ("Gross revenue = sum of revenue by methodology",
      f"=SUM({rng(V['rev'])})", f"=SUM({rng(V['rev_bc'])})+SUM({rng(V['rev_soil'])})+SUM({rng(V['rev_tree'])})"),
-    ("NPV = methodology margins + shared costs",
+    ("NPV = methodology margins + shared costs - farmer payments",
      f"=Summary!{S['NPV, carbon-funded']}",
-     f"=Summary!{S['Biochar']}+Summary!{S['Soil carbon']}+Summary!{S['Neem trees']}+Summary!{S['Shared costs']}"),
+     f"=Summary!{S['Biochar']}+Summary!{S['Soil carbon']}+Summary!{S['Neem trees']}+Summary!{S['Shared costs']}"
+     f"-Summary!{S['Farmer payments (NPV)']}"),
     ("Excel biochar factor = Python biochar factor", f"={A['biochar_factor']}", "=Env_Curves!$H$9"),
     ("Excel trees per farmer = Python trees per farmer", f"={A['trees_per_farm']}", "=Env_Curves!$H$11"),
     ("Enrolled farmers never exceed project farmers",

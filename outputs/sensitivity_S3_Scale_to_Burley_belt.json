@@ -1,0 +1,125 @@
+[
+ {
+  "key": "stalk_dm_t_ha",
+  "name": "Dry tobacco stalk yield",
+  "unit": "t DM/ha",
+  "low": 1.5,
+  "base": 2.5,
+  "high": 4.0,
+  "npv_low": 912834.197850333,
+  "npv_high": 3943173.27199554
+ },
+ {
+  "key": "price_biochar",
+  "name": "Biochar credit price (industrial India benchmark)",
+  "unit": "USD/t",
+  "low": 100.0,
+  "base": 135.0,
+  "high": 160.0,
+  "npv_low": 854579.735926547,
+  "npv_high": 3079473.93188916
+ },
+ {
+  "key": "biochar_c_content",
+  "name": "Organic carbon content of biochar",
+  "unit": "fraction",
+  "low": 0.45,
+  "base": 0.55,
+  "high": 0.7,
+  "npv_low": 1282479.33554494,
+  "npv_high": 3461720.35025627
+ },
+ {
+  "key": "artisanal_discount",
+  "name": "Discount for artisanal-kiln biochar credits",
+  "unit": "fraction",
+  "low": 0.1,
+  "base": 0.25,
+  "high": 0.4,
+  "npv_low": 3144622.84112434,
+  "npv_high": 1189900.93099823
+ },
+ {
+  "key": "stalk_handling_inr_t",
+  "name": "Stalk collection, pyrolysis labour and spreading",
+  "unit": "INR/t stalk",
+  "low": 800.0,
+  "base": 1200.0,
+  "high": 2000.0,
+  "npv_low": 2698755.5057459,
+  "npv_high": 1159421.08320906
+ },
+ {
+  "key": "discount_rate",
+  "name": "Discount rate",
+  "unit": "fraction",
+  "low": 0.08,
+  "base": 0.1,
+  "high": 0.14,
+  "npv_low": 2629234.50510005,
+  "npv_high": 1558137.95290166
+ },
+ {
+  "key": "adopt_y3",
+  "name": "Share of farmers enrolled by year 3 onward",
+  "unit": "fraction",
+  "low": 0.6,
+  "base": 0.8,
+  "high": 0.95,
+  "npv_low": 1677472.66629707,
+  "npv_high": 2570536.44571283
+ },
+ {
+  "key": "price_tree",
+  "name": "ARR / tree credit price",
+  "unit": "USD/t",
+  "low": 10.0,
+  "base": 14.25,
+  "high": 25.0,
+  "npv_low": 2102423.91923562,
+  "npv_high": 2396141.96275795
+ },
+ {
+  "key": "neem_survival",
+  "name": "Long-run neem survival rate",
+  "unit": "fraction",
+  "low": 0.5,
+  "base": 0.7,
+  "high": 0.85,
+  "npv_low": 2107207.32737299,
+  "npv_high": 2244471.55971242
+ },
+ {
+  "key": "farmer_share",
+  "name": "Farmer share of gross carbon revenue",
+  "unit": "fraction",
+  "low": 0.3,
+  "base": 0.5,
+  "high": 0.75,
+  "npv_low": 2185644.03156695,
+  "npv_high": 2185644.03156695
+ },
+ {
+  "key": "price_soil",
+  "name": "Soil carbon credit price",
+  "unit": "USD/t",
+  "low": 30.0,
+  "base": 35.0,
+  "high": 60.0,
+  "npv_low": 2185644.03156695,
+  "npv_high": 2185644.03156695
+ },
+ {
+  "key": "cover_seed_inr_ha",
+  "name": "Cover-crop seed paid by project",
+  "unit": "INR/ha/yr",
+  "low": 3000.0,
+  "base": 4000.0,
+  "high": 6000.0,
+  "npv_low": 2185644.03156695,
+  "npv_high": 2185644.03156695
+ },
+ {
+  "base_npv": 2185644.03156695
+ }
+]

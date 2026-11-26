@@ -98,22 +98,29 @@ CashFlow (incl. GPIL CSR-funded scenario), Sensitivity, Checks (10 automatic
 tie-outs, all OK). Blue = input; change any value in Assumptions and every
 sheet updates.
 
-## Results (base case, Zone A only)
+## Results: five design scenarios (one Excel file each, `model/scenarios/`)
 
-| | |
-|---|---|
-| Farmers / tobacco area | 1,833 / 2,581 ha |
-| VCUs over 20 years | ~67,500 (biochar 30,100; trees 25,400; soil 12,000) |
-| Gross carbon revenue | ~$3.8M; half paid to farmers |
-| **NPV (10%)** | **negative (~-$0.73M)**, also negative with a CSR grant for capex |
+| Scenario | Design | Farmers | Project NPV (10%) | Farmer income (Rs/yr) |
+|---|---|---|---|---|
+| S0 | Original: 3 legs, farmers paid 50% of gross, Vinukonda area | 1,833 | -$0.73M | 6,084 |
+| S1 | Drop the soil leg | 1,833 | -$0.39M | 5,386 |
+| S2 | + farmers paid 75% of net revenue | 1,833 | -$0.03M | 3,063 |
+| **S3** | **+ scale to the four-district Burley belt** | **19,976** | **+$2.19M** | **5,746** |
+| S4 | Belt with all three legs | 19,976 | +$1.17M | 4,286 |
 
-**At this scale and cost structure the project does not pay for itself.**
-Biochar roughly breaks even; the soil leg loses money because the project buys
-cover-crop seed every year; shared costs (3 Verra projects, field staff, MRV)
-are too large for ~1,800 farmers. The sensitivity sheet shows no single driver
-turns NPV positive. That finding is the point of the model: it tells you what
-the project design has to change (scale, who pays for seed, farmer-share
-structure, which legs to keep).
+Every lever is sourced or a stated design choice: the 75%-of-net farmer split
+is the structure Indian smallholder programmes already offer; belt farmer and
+area counts are 2025 district statistics. S3 stays positive with each driver at
+its worst tested value (lowest: +$0.85M at a $100/t biochar price). Charts are
+in `outputs/charts/`.
+
+Why the original design failed: it created only ~$22k of value before farmers
+were paid, then paid farmers 50% of gross revenue (~$0.76M). The soil leg buys
+seed every year for few credits, and fixed costs need far more than ~1,800 farmers.
+
+Caveat for S3: per-hectare factors (stalk yield, soil, field geometry) come from
+the Vinukonda area and are applied to Bapatla, Guntur and Prakasam Burley, which
+include lighter coastal soils. Validate with field data before using S3 externally.
 
 ## Limitations (stated up front)
 

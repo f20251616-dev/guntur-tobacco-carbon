@@ -18,8 +18,8 @@ from openpyxl.chart import BarChart, Reference
 from src.params import load_register
 
 ROOT = Path(__file__).resolve().parent
-MODEL = ROOT / "model" / "Guntur_Tobacco_Carbon_Model.xlsx"
 RECALC = sys.argv[1] if len(sys.argv) > 1 else "scripts/recalc.py"
+MODEL = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "model" / "Guntur_Tobacco_Carbon_Model.xlsx"
 DRIVERS = ["stalk_dm_t_ha", "price_biochar", "artisanal_discount", "biochar_c_content",
            "farmer_share", "stalk_handling_inr_t", "price_soil", "cover_seed_inr_ha",
            "adopt_y3", "price_tree", "neem_survival", "discount_rate"]
@@ -107,6 +107,10 @@ def main():
     ch.height, ch.width = 11, 22
     ws.add_chart(ch, "J4")
     wb.save(MODEL)
+    import json as _j
+    _j.dump([dict(key=k, name=n, unit=u, low=lo, base=v, high=hi, npv_low=a, npv_high=b)
+             for k, n, u, lo, v, hi, a, b in res] + [{"base_npv": base}],
+            open(ROOT / "outputs" / f"sensitivity_{MODEL.stem}.json", "w"), indent=1)
 
 
 if __name__ == "__main__":
