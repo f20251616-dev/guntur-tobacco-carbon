@@ -1,0 +1,71 @@
+key,section,parameter,value,unit,low,high,status,source
+farmers_total,Scale,Burley farmers in project area (Palnadu district),2264,farmers,,,Sourced,"New Indian Express, Jul 2025 (Palnadu: 2,264 farmers, 7,876 acres, 2025 season)"
+area_total_acres,Scale,Burley area in project area,7876,acres,,,Sourced,"New Indian Express, Jul 2025"
+acres_per_ha,Scale,Acres per hectare,2.47105,acres/ha,,,Constant,Unit conversion
+adopt_y1,Scale,Share of farmers enrolled in year 1,0.30,fraction,0.2,0.5,Assumption,Ramp-up placeholder; replace with GPIL enrolment plan
+adopt_y2,Scale,Share of farmers enrolled by year 2,0.60,fraction,0.4,0.8,Assumption,Ramp-up placeholder
+adopt_y3,Scale,Share of farmers enrolled by year 3 onward,0.80,fraction,0.6,0.95,Assumption,Ramp-up placeholder
+field_shape_factor,Scale,Perimeter multiplier vs a square field of same area,1.198,x,1.0,1.5,Sourced (n=7),Mean perimeter / (4 x sqrt(area)) of 7 digitised tobacco fields (guntur_tobacco_fields.geojson); digitise more fields to firm up
+avg_field_ha,Scale,Average tobacco field size,0.769,ha/field,0.29,1.59,Sourced (n=7),7 digitised tobacco fields near Vinukonda (Earth Engine)
+avg_farm_ha,Scale,Average Burley holding per farmer,1.408,ha/farmer,,,Derived,"Palnadu 2025: 7,876 acres / 2,264 farmers (New Indian Express)"
+boundary_plantable_share,Scale,Share of field perimeter available for planting (shared edges counted once),0.50,fraction,0.3,0.7,Assumption,Neighbouring farms share bunds; replace with field survey
+stalk_dm_t_ha,Biochar,Dry tobacco stalk yield,2.5,t DM/ha,1.5,4.0,Assumption (to collect),"Bounded by literature: European tobacco stems up to 8.55 t DM/ha (Agriculture 2020, 10(11):551); Burley cured leaf ~2.7 t/ha in Guntur. Weigh stalks after 2026-27 harvest"
+stalk_collection_rate,Biochar,Share of stalk actually collected and pyrolysed,0.70,fraction,0.5,0.9,Assumption,Logistics placeholder
+biochar_yield,Biochar,Biochar mass yield from dry stalk,0.30,fraction,0.25,0.35,Assumption,Typical slow pyrolysis of crop residue; confirm per kiln
+biochar_c_content,Biochar,Organic carbon content of biochar,0.55,fraction,0.45,0.70,Assumption (to collect),Lab-test each batch type (VM0044 monitoring)
+biochar_permanence,Biochar,Fraction of biochar carbon remaining after 100 years,0.80,fraction,0.65,0.89,Assumption,IPCC 2019 Refinement default for medium-temperature pyrolysis (450-600 C) used by VM0044; confirm kiln temperature
+biochar_project_em_share,Biochar,"Project emissions (kiln CH4, transport) as share of gross removal",0.10,fraction,0.05,0.20,Assumption,Replace with VM0044 project-emission calculation
+biochar_buffer,Biochar,Buffer / non-permanence deduction for biochar,0.00,fraction,0,0.05,Assumption,VM0044 is not an AFOLU buffer project; confirm with Verra
+kiln_capacity_t,Biochar,Stalk processed per kiln per year,150,t stalk/kiln/yr,100,250,Assumption,Flame-curtain kiln placeholder; get vendor data
+neem_spacing_m,Trees,Spacing between neem trees along field edges,5,m,4,6,Assumption,Standard bund spacing range 4-6 m
+neem_survival,Trees,Long-run neem survival rate,0.70,fraction,0.5,0.85,Assumption,Plan a survival pilot
+neem_bmax_kg,Trees,Neem asymptotic total biomass per tree,450,kg DM/tree,300,600,Assumption,Chapman-Richards curve; sanity-checked against 122.3 kg/tree mean in CRIDA Hyderabad dryland neem (Noor Mohamed et al. 2018); recalibrate with DBH survey
+neem_k,Trees,Neem growth rate parameter,0.08,1/yr,0.05,0.11,Assumption,Chapman-Richards rate
+neem_p,Trees,Neem growth shape parameter,2.5,-,2.0,3.0,Assumption,Chapman-Richards shape
+tree_c_fraction,Trees,Carbon fraction of dry biomass,0.47,fraction,,,Sourced,IPCC 2006 default
+tree_buffer,Trees,AFOLU buffer for trees,0.15,fraction,0.10,0.20,Assumption,Set with Verra AFOLU Non-Permanence Risk Tool v5.0
+tree_uncertainty,Trees,Uncertainty deduction for trees,0.10,fraction,0,0.15,Assumption,VM0047 uncertainty procedure
+soil_clay_pct,Soil,Clay content (black soil),33.3,%,28,40,Sourced,"SoilGrids 250 m, depth-weighted 0-30 cm under the Option B tobacco mask (Earth Engine export guntur_soil_fire.csv)"
+soil_oc_pct,Soil,Initial soil organic carbon,0.50,%,0.35,0.80,Assumption,CTRI Guntur station: low organic carbon. SoilGrids gives 1.56% (coarse global map); kept as a separate test case
+soil_bd,Soil,Bulk density,1.45,g/cm3,1.35,1.55,Sourced,"SoilGrids bdod, depth-weighted 0-30 cm under tobacco mask"
+soil_depth_cm,Soil,Sampling depth,30,cm,,,Sourced,VM0042 minimum soil core depth 30 cm
+base_c_input,Soil,Baseline carbon input (tobacco roots + litter),0.80,t C/ha/yr,0.5,1.1,Assumption,Stalks removed in both scenarios (they go to biochar or are burnt)
+gm_biomass_t,Soil,Kharif green-manure biomass incorporated (sunnhemp),3.5,t DM/ha,2.5,4.5,Assumption,Replace with field cuts
+gm_c_fraction,Soil,Carbon fraction of green manure,0.42,fraction,,,Assumption,Typical legume tissue
+gm_n_kg_ha,Soil,N in green manure incorporated,80,kg N/ha,60,100,Assumption,Drives project N2O
+synth_n_cut_kg_ha,Soil,Synthetic N cut enabled by green manure,30,kg N/ha,0,50,Assumption,Must not lower leaf grade; agronomy check
+n2o_ef,Soil,Direct N2O emission factor,0.01,kg N2O-N/kg N,,,Sourced,IPCC 2019 Refinement default EF1
+gwp_n2o,Soil,GWP-100 of N2O,273,-,,,Sourced,IPCC AR6
+soil_cover_adoption,Soil,Share of enrolled area adopting kharif cover crop,0.50,fraction,0.3,0.8,Assumption,Excludes fields where green manure is already baseline
+soil_uncertainty,Soil,VM0042 uncertainty deduction,0.15,fraction,0.05,0.25,Assumption,From Monte Carlo spread; see env_curves P10/P90
+soil_buffer,Soil,AFOLU buffer for soil carbon,0.15,fraction,0.10,0.20,Assumption,Verra AFOLU Non-Permanence Risk Tool v5.0
+soil_verif_years,Soil,Years between soil/tree verifications,5,years,,,Sourced,VM0042 remeasures SOC at least every 5 years
+price_biochar,Prices,Biochar credit price (industrial India benchmark),135,USD/t,100,160,Sourced,"S&P Global Platts Biochar India, Oct-Nov 2025 ($135-140)"
+artisanal_discount,Prices,Discount for artisanal-kiln biochar credits,0.25,fraction,0.10,0.40,Assumption,Carbon Pulse Apr 2026: artisanal biochar priced below industrial
+price_soil,Prices,Soil carbon credit price,35,USD/t,30,60,Sourced,"$30-50 pre-sales (QCI); $40-60 typical (The Federal, 2026)"
+price_tree,Prices,ARR / tree credit price,14.25,USD/t,10,25,Sourced,"S&P Global Platts Natural Carbon Capture, 19 Mar 2026"
+price_escalation,Prices,Annual credit price escalation,0.00,fraction/yr,0,0.03,Assumption,Conservative base case
+farmer_share,Finance,Farmer share of gross carbon revenue,0.50,fraction,0.3,0.75,Assumption,Indian programmes cite up to 75% of net revenue; set with GPIL
+discount_rate,Finance,Discount rate,0.10,fraction,0.08,0.14,Assumption,Matches UP portfolio model
+fx_inr_usd,Finance,INR per USD,88,INR/USD,84,92,Assumption,Update to current rate
+kiln_capex_inr,Costs,Kiln cost (flame-curtain),60000,INR/kiln,40000,100000,Assumption (get quote),Vendor quote needed
+kiln_life_years,Costs,Kiln replacement interval,5,years,,,Assumption,Placeholder
+stalk_handling_inr_t,Costs,"Stalk collection, pyrolysis labour and spreading",1200,INR/t stalk,800,2000,Assumption,Labour placeholder
+biochar_lab_inr,Costs,Biochar lab tests per kiln per year,16000,INR/kiln/yr,8000,30000,Assumption,2 tests x INR 8000 (C content and H:Corg)
+sapling_inr,Costs,Neem sapling + planting,60,INR/tree,40,100,Assumption,Nursery quote needed
+tree_maint_inr,Costs,Tree maintenance in years 1-3 after planting,15,INR/tree/yr,10,30,Assumption,Watering and protection
+cover_seed_inr_ha,Costs,Cover-crop seed paid by project,4000,INR/ha/yr,3000,6000,Assumption,Sunnhemp ~20 kg/acre x ~INR 80/kg
+soil_sample_inr,Costs,Soil sample incl. lab analysis,2500,INR/sample,1500,4000,Assumption,Dry combustion lab quote needed
+soil_sample_density,Costs,Hectares per soil sample,10,ha/sample,5,20,Assumption,Set by VM0042 sampling design
+field_officer_inr,Costs,Field officer cost,360000,INR/yr,300000,480000,Assumption,One officer per farmers_per_officer
+farmers_per_officer,Costs,Farmers per field officer,300,farmers,200,500,Assumption,Placeholder
+remote_sensing_usd,Costs,Digital MRV / remote sensing per year,10000,USD/yr,5000,20000,Assumption,Earth Engine pipeline upkeep
+pdd_usd,Costs,PDD development per Verra project,15000,USD/project,10000,30000,Assumption,Consultant placeholder
+validation_usd,Costs,VVB validation per project,25000,USD/project,20000,40000,Assumption,VVB quote needed
+verification_usd,Costs,VVB verification per event,15000,USD/event,10000,25000,Assumption,VVB quote needed
+verra_listing_usd,Costs,Verra pipeline listing fee,1500,USD/project,,,Sourced,Verra Program Fee Schedule v1.2 (Sep 2026)
+verra_registration_usd,Costs,Verra registration review fee,3750,USD/project,,,Sourced,Verra Program Fee Schedule v1.2
+verra_verif_review_usd,Costs,Verra verification review fee,1250,USD/event,,,Sourced,Verra fee update (effective Jan 2025)
+verra_levy_usd,Costs,VCU issuance levy,0.23,USD/VCU,,,Sourced,Verra Program Fee Schedule v1.2
+verra_account_usd,Costs,Verra registry account maintenance,500,USD/yr,,,Sourced,Verra Program Fee Schedule (older v4.x; check v1.2)
+baseline_fire_share,Biochar,"Share of tobacco area with satellite-detected fire, Feb-May 2025",0.074,fraction,,,Sourced (lower bound),"NASA FIRMS at 1 km over Option B tobacco mask; small stalk fires are often missed, so a lower bound. Baseline evidence only, not used in credits"

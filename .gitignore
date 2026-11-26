@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+data/raw/guntur_rabi_ndvi_stack.tif  # 60 MB; regenerate with gee/ script (export guntur_rabi_ndvi_stack)

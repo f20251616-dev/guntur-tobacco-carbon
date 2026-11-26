@@ -1,0 +1,17 @@
+metric,value
+zones_included,A
+farmers,1833.0
+area_ha,2581.1
+avg_farm_ha,1.408
+biochar_tco2_per_t_stalk,0.4356
+stalk_t_per_ha_collected,1.75
+biochar_rate_t_ha,0.525
+trees_per_farm,53.86
+soil_20yr_cum_tco2_ha_base,20.79
+soil_20yr_cum_tco2_ha_soilgrids_soc,20.79
+soil_initial_soc_tc_ha,21.75
+soil_iom_share,0.863
+climate_source,Earth Engine CHIRPS/ERA5-Land 2015-2024
+neem_stock_age20_tco2_tree,0.4413
+annual_rain_mm,905.2
+annual_pet_mm,2938.8

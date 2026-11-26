@@ -1,0 +1,3 @@
+zone,district,tobacco_type,soil,farmers,area_acres,include,status,source
+A,Vinukonda area (30 x 30 km box; Palnadu/Prakasam border),Burley,Black clay,1833,6378,1,"Satellite-mapped (Option B), farmers derived","Area: Earth Engine Option B mask, 2024-25 season. Farmers = area / 1.408 ha average holding (Palnadu 2025 statistics)"
+B,Prakasam (around Ongole),FCV + Burley,Mixed red sandy + black,0,0,0,To collect,"Fill with GPIL's Prakasam farmer list; set include=1"
