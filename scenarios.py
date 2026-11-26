@@ -31,10 +31,12 @@ SCENARIOS = [
 ]
 METRICS = ["Farmers in project area", "Total VCUs", "Biochar (VM0044)", "Soil carbon (VM0042)",
            "Neem trees (VM0047)", "Gross carbon revenue (20 yrs)", "Total net value (NPV)",
-           "Farmer payments (NPV)", "NPV, carbon-funded", "IRR, carbon-funded",
+           "Farmer payments (NPV)", "NPV, carbon-funded", "IRR, carbon-funded (high when upfront cost is small; use NPV)",
            "Break-even year (cumulative cash >= 0)", "NPV, with GPIL CSR grant", "GPIL CSR outlay (PV)",
            "Average farmer income at full scale (INR/farmer/yr)", "Cost per VCU (PV costs / total VCUs)",
-           "Biochar", "Soil carbon", "Neem trees", "Shared costs"]
+           "Biochar", "Soil carbon", "Neem trees", "Shared costs", "Total investment",
+           "Total payout (carbon revenue)", "Net gain (payout - investment)", "Return per $1 invested",
+           "Payback year (before farmer payments)", "Peak cash needed before income catches up"]
 SERIES = {("Credits", "VCUs issued"): None, ("CashFlow", "Net cash flow to project"): None,
           ("CashFlow", "Cumulative net cash flow"): None}
 
@@ -82,7 +84,7 @@ def main():
         res.append(r)
         print(f"{sid} {name:32s} NPV {r['NPV, carbon-funded']:>12,.0f}  value {r['Total net value (NPV)']:>12,.0f}"
               f"  farmers {r['Farmers in project area']:>7,.0f}  INR/farmer/yr {r['Average farmer income at full scale (INR/farmer/yr)']:>8,.0f}"
-              f"  IRR {r['IRR, carbon-funded']}")
+              f"  IRR {r['IRR, carbon-funded (high when upfront cost is small; use NPV)']}")
     json.dump(res, open(ROOT / "outputs" / "scenarios.json", "w"), indent=1, default=float)
 
 

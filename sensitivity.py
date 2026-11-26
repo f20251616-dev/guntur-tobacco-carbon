@@ -68,7 +68,7 @@ def main():
 
     if "Sensitivity" in wb.sheetnames:
         del wb["Sensitivity"]
-    ws = wb.create_sheet("Sensitivity", 5)
+    ws = wb.create_sheet("Sensitivity", wb.sheetnames.index("CashFlow") + 1)
     ws["A1"] = "Sensitivity: NPV (carbon-funded, USD) with each driver at its low / high value"
     ws["A1"].font = Font(name=F, bold=True, size=14)
     ws["A2"] = (f"Base NPV: {base:,.0f} USD. Values computed by sensitivity.py (one driver at a time, "

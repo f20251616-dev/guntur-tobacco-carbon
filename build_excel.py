@@ -120,7 +120,8 @@ for x in load_register():
         c.font = BLUE if j == 3 else BLACK
     if x["key"] in KEY_DRIVERS:
         wa.cell(row=r, column=3).fill = KEY
-    fmt = PCT if x["unit"].startswith("fraction") else ("0.00" if x["value"] < 10 else NUM)
+    fmt = (PCT if x["unit"].startswith("fraction") else "0" if x["unit"] in ("switch", "years")
+           else ("0.00" if x["value"] < 10 else NUM))
     for j in (3, 5, 6):
         wa.cell(row=r, column=j).number_format = fmt
     A[x["key"]] = f"Assumptions!$C${r}"
@@ -505,6 +506,13 @@ row += 1
 V["value"] = line(wf, row, "Net value before farmer payments (revenue less all costs)", "USD",
                   lambda i, c: (f"={c}{V['rev']}+{c}{V['d_bc']}+{c}{V['d_soil']}"
                                 f"+{c}{V['d_tree']}+{c}{V['d_shared']}"), USD)
+row += 1
+V["cum_value"] = line(wf, row, "Cumulative net value (before farmer payments)", "USD",
+                      lambda i, c: f"={c}{V['value']}" if i == 0 else f"={YC[i-1]}{row}+{c}{V['value']}",
+                      USD, total=False)
+row += 1
+V["be_value"] = line(wf, row, "Payback helper (year if cumulative value >= 0)", "year",
+                     lambda i, c: f"=IF({c}{V['cum_value']}>=0,{yr(c)},99)", "0", total=False)
 line(wf, FARMER_ROW, "Less: farmer payments (basis per Assumptions switch)", "USD",
      lambda i, c: (f"=-IF({A['farmer_share_basis']}=2,MAX(0,{c}{V['value']})*{A['farmer_share_net']},"
                    f"{c}{V['rev']}*{A['farmer_share']})"), USD)
@@ -578,17 +586,28 @@ items = [
     ("Neem trees (VM0047)", f"=SUM({rng(K['tree_iss'], 'Credits')})", NUM),
     ("Total VCUs", f"=SUM({rng(K['tot_iss'], 'Credits')})", NUM),
     ("Average VCUs per year", f"=SUM({rng(K['tot_iss'], 'Credits')})/{Y}", NUM),
+    ("Investment and payout (20 years, USD, ignoring who pays)", None, None),
+    ("Upfront investment (kilns, saplings, Verra setup)",
+     f"=-(SUM({rng(V['c_kiln'])})+SUM({rng(V['c_sap'])})+SUM({rng(V['c_setup'])}))", USD),
+    ("Running costs (labour, seed, tests, staff, verification, fees)", None, USD),
+    ("Total investment", f"=-(SUM({rng(V['d_bc'])})+SUM({rng(V['d_soil'])})+SUM({rng(V['d_tree'])})+SUM({rng(V['d_shared'])}))", USD),
+    ("Year-1 spend", f"=-(CashFlow!${YC[0]}${V['d_bc']}+CashFlow!${YC[0]}${V['d_soil']}+CashFlow!${YC[0]}${V['d_tree']}+CashFlow!${YC[0]}${V['d_shared']})", USD),
+    ("Peak cash needed before income catches up", f"=-MIN(0,MIN({rng(V['cum_value'])}))", USD),
+    ("Total payout (carbon revenue)", f"=SUM({rng(V['rev'])})", USD),
+    ("Net gain (payout - investment)", None, USD),
+    ("Return per $1 invested", None, '$0.00'),
+    ("Payback year (before farmer payments)", f"=IF(MIN({rng(V['be_value'])})=99,\"Not within 20 yrs\",MIN({rng(V['be_value'])}))", "0"),
     ("Finance (USD)", None, None),
     ("Gross carbon revenue (20 yrs)", f"=SUM({rng(V['rev'])})", USD),
     ("Paid to farmers (20 yrs)", f"=-SUM({rng(V['farmer'])})", USD),
     ("NPV, carbon-funded", f"=SUMPRODUCT({rng(V['ncf'])},{rng(V['df'])})", USD),
-    ("IRR, carbon-funded", f"=IFERROR(IRR({rng(V['ncf'])}),\"n/a\")", PCT),
+    ("IRR, carbon-funded (high when upfront cost is small; use NPV)", f"=IFERROR(IRR({rng(V['ncf'])}),\"n/a\")", PCT),
     ("Break-even year (cumulative cash >= 0)", f"=IF(MIN({rng(V['be'])})=99,\"Not within 20 yrs\",MIN({rng(V['be'])}))", "0"),
     ("NPV, with GPIL CSR grant", f"=SUMPRODUCT({rng(V['ncf_csr'])},{rng(V['df'])})", USD),
     ("GPIL CSR outlay (PV)", f"=SUMPRODUCT({rng(V['csr'])},{rng(V['df'])})", USD),
     ("Average farmer income at full scale (USD/farmer/yr)", f"=AVERAGE(CashFlow!${YC[2]}${V['fpf']}:${YC[-1]}${V['fpf']})", USD),
     ("Average farmer income at full scale (INR/farmer/yr)", None, NUM),
-    ("Cost per VCU (PV costs / total VCUs)", None, DEC),
+    ("Cost per VCU (PV costs / total VCUs)", None, '$#,##0.00'),
     ("NPV of value created, before farmer payments", None, None),
     ("Total net value (NPV)", f"=SUMPRODUCT({rng(V['value'])},{rng(V['df'])})", USD),
     ("Farmer payments (NPV)", f"=-SUMPRODUCT({rng(V['farmer'])},{rng(V['df'])})", USD),
@@ -611,14 +630,19 @@ for label, formula, fmt in items:
         c.number_format = fmt
         S[label] = f"$B${rr}"
     rr += 1
+ws[S["Running costs (labour, seed, tests, staff, verification, fees)"]] = \
+    f"={S['Total investment']}-{S['Upfront investment (kilns, saplings, Verra setup)']}"
+ws[S["Net gain (payout - investment)"]] = f"={S['Total payout (carbon revenue)']}-{S['Total investment']}"
+ws[S["Return per $1 invested"]] = f"=IFERROR({S['Net gain (payout - investment)']}/{S['Total investment']},0)"
 ws[S["Average farmer income at full scale (INR/farmer/yr)"]] = \
     f"={S['Average farmer income at full scale (USD/farmer/yr)']}*{A['fx_inr_usd']}"
 pv_costs = "+".join(f"SUMPRODUCT({rng(V[k])},{rng(V['df'])})" for k in ("d_bc", "d_soil", "d_tree", "d_shared"))
 ws[S["Cost per VCU (PV costs / total VCUs)"]] = f"=IFERROR(-({pv_costs})/{S['Total VCUs']},0)"
-for k in ("NPV, carbon-funded", "Total VCUs", "Average farmer income at full scale (INR/farmer/yr)"):
+for k in ("NPV, carbon-funded", "Total VCUs", "Average farmer income at full scale (INR/farmer/yr)",
+          "Total investment", "Total payout (carbon revenue)"):
     ws[S[k]].fill = KEY
     ws[S[k]].font = BOLD
-ws.column_dimensions["A"].width = 52
+ws.column_dimensions["A"].width = 64
 ws.column_dimensions["B"].width = 20
 ws.column_dimensions["C"].width = 4
 ws.column_dimensions["D"].width = 60

@@ -73,6 +73,6 @@ scale_choice,Design levers,"Project scale: 1 = Vinukonda mapped area, 2 = four-d
 belt_farmers,Design levers,"Burley farmers, four-district belt (2025)",19976,farmers,,,Sourced,"New Indian Express, Jul 2025: Bapatla 13,451; Guntur 3,731; Palnadu 2,264; Prakasam 530"
 belt_acres,Design levers,"Burley area, four-district belt (2025)",90964,acres,,,Sourced,"New Indian Express, Jul 2025"
 include_soil,Design levers,"Include VM0042 soil-carbon leg (1 = yes, 0 = no)",1,switch,,,Design choice,Soil leg pays for cover-crop seed every year
-include_trees,Design levers,"Include VM0047 neem leg (1 = yes, 0 = no)",1,switch,,,Design choice,
+include_trees,Design levers,"Include VM0047 neem leg (1 = yes, 0 = no)",1,switch,,,Design choice,Kept for carbon volume (~277k t CO2e at belt scale) and fit with GPIL plantation/biodiversity CSR themes; its own margin is slightly negative (about -$0.09M NPV) at a $14.25/t tree price
 farmer_share_basis,Design levers,"Farmer payment basis: 1 = share of gross revenue, 2 = share of net revenue after costs",1,switch,,,Design choice,"Indian smallholder programmes offer farmers an upfront payment or 75% of net carbon revenue after sale (Carbon Pulse coverage, 2026)"
 farmer_share_net,Design levers,Farmer share of net revenue (when basis = 2),0.75,fraction,0.5,0.8,Sourced,75% of net carbon revenue after sale offered to Indian smallholders (2026 reporting)
