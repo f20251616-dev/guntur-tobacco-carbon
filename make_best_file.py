@@ -1,4 +1,4 @@
-"""Copy the S3 workbook to model/Guntur_Tobacco_Carbon_BEST_S3.xlsx and add a
+"""Copy the S3 workbook to model/Guntur_Tobacco_Carbon_Project_Model.xlsx and add a
 Scenario_Scoring sheet (weighted company / farmer / environment ranking).
 
 Usage: python make_best_file.py   (then recalculate the output)
@@ -12,7 +12,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "model" / "scenarios" / "S3_Scale_to_Burley_belt.xlsx"
-OUT = ROOT / "model" / "Guntur_Tobacco_Carbon_BEST_S3.xlsx"
+OUT = ROOT / "model" / "Guntur_Tobacco_Carbon_Project_Model.xlsx"
 WEIGHTS = [("Company (project NPV)", 1.5), ("Farmers (total paid to farmers, NPV)", 1.3),
            ("Environment (tonnes CO2e credited)", 1.15)]
 F = "Arial"

@@ -98,6 +98,16 @@ CashFlow (incl. GPIL CSR-funded scenario), Sensitivity, Checks (10 automatic
 tie-outs, all OK). Blue = input; change any value in Assumptions and every
 sheet updates.
 
+## The model to open
+
+**`model/Guntur_Tobacco_Carbon_Project_Model.xlsx`** is the final model: the
+recommended design (S3) with every formula live, an investment and payout
+summary, and a Scenario_Scoring sheet that ranks all five designs with weights
+of 1.5x company, 1.3x farmers and 1.15x environment.
+
+`model/Guntur_Tobacco_Carbon_Model.xlsx` is the base template the build
+scripts start from; `model/scenarios/` holds one workbook per scenario.
+
 ## Results: five design scenarios (one Excel file each, `model/scenarios/`)
 
 | Scenario | Design | Farmers | Project NPV (10%) | Farmer income (Rs/yr) |
